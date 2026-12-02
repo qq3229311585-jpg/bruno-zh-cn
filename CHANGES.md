@@ -92,6 +92,11 @@
 - 目的：原来居中图标 + 折行胶囊“上重下空”。改为左对齐的小图标标题、说明、纵向建议卡片（序号 + 文字 + hover 显示 ↵），方案由 Opus 设计。
 - 文件：`AiChatSidebar/index.js`（`renderEmptyState`）、`AiChatSidebar/StyledWrapper.js`（`.empty-state` 整段）。文字仍是英文原文，由运行时词典翻译。
 
+### zh-017 请求没发出去时不显示耗时/大小（已完成）
+- 目的：地址为空等情况下请求没发出去，没有状态码，响应栏只剩孤零零的 “0B”。
+- 文件：`ResponsePane/index.js`（有 `response.status` 才渲染状态/耗时/大小那一组）；`i18n-zh/dict.js` 加 `Invalid URL`。
+- 注意：`tests/utils/page/locators.ts` 里对 `response-pane-status` 的断言在无状态码时会找不到元素。
+
 ### 合并的未合并 PR（官方仓库仍开着，官方合并后可丢掉对应提交）
 基于 v4.4.0 用 `git apply --3way` 套 PR 的 diff，冲突手工处理，每个 PR 一个提交：
 - #6279 提示变量记住上次填写值：`Modal/index.js` 页脚冲突，把“记住”开关放进现有 `footerLeft` 区。

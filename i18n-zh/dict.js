@@ -150,6 +150,7 @@ const dict = {
   'More': '更多',
   'Saved': '已保存',
   'Unsaved': '未保存',
+  'Invalid URL': '地址无效',
   'Duplicate as Tab': '复制为标签',
   'Press': '按',
   'to send, the response shows here': '发送，结果显示在这里',
