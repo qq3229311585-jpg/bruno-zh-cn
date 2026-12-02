@@ -45,6 +45,19 @@
 - 重做方法：先确认官方版本号如何注入；协议注册那段位置可能变，按“让这个构建不接管 `bruno://`”的意图改。
 - 验证：状态栏版本号正确；官方版若还装着，`bruno://` 链接仍由官方版打开。
 
+### zh-003 AI 对话去掉标题分隔线和滚动条（已完成）
+- 目的：AI 对话里标题下的横线和侧边竖向滚动条视觉上多余。
+- 文件：`packages/bruno-app/src/components/AiChatSidebar/StyledWrapper.js`（h1–h6 去掉 `border-bottom`；消息容器隐藏滚动条）。
+- 重做方法：官方若改了该样式文件，按“去掉标题底线、隐藏消息容器滚动条”的意图重做。
+
+### zh-004 AI 对话匀速逐字输出（已完成）
+- 目的：流式回复按固定 18 字/秒匀速跳出，网络一团一团到达也不一次冒出；边出边渲染 Markdown；用户往上翻时不拽回底部。
+- 新增目录：`packages/bruno-app/src/components/AiChatSidebar/Typewriter/`（`pacing.js`、`useTypewriter.js`、`appendOnly.js`、`index.js` 及两个 spec）。
+- 碰了官方文件：`AiChatSidebar/index.js`（回复渲染包进 `TypewriterMessage`、滚动跟随逻辑、停止按钮、历史消息改用 `MarkdownHtml`）、`AiChatSidebar/StyledWrapper.js`（逐字动画样式）。
+- 要点：React 19 按引用比较 `dangerouslySetInnerHTML`，每次渲染都会重写 DOM，会让历史消息每帧重建而闪烁，所以历史消息的 Markdown 一律走按内容缓存的 `MarkdownHtml`。
+- 重做方法：整目录复制 `Typewriter/`，再按上面三处接入 `index.js`。
+- 验证：发一条长回复，字匀速出现、无整块闪动、往上滚动不被拽回、点“停止”立即结束。
+
 ## 升级到新版本的流程
 
 1. 在官方仓库选定新版本标签，克隆（浅克隆即可）。

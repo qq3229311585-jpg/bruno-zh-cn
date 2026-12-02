@@ -10,6 +10,1072 @@ index 9b1c324..0c6e0d9 100644
    "license": "MIT",
    "private": true,
    "scripts": {
+diff --git a/packages/bruno-app/src/components/AiChatSidebar/StyledWrapper.js b/packages/bruno-app/src/components/AiChatSidebar/StyledWrapper.js
+index 3c72e61..d9c22cb 100644
+--- a/packages/bruno-app/src/components/AiChatSidebar/StyledWrapper.js
++++ b/packages/bruno-app/src/components/AiChatSidebar/StyledWrapper.js
+@@ -266,16 +266,10 @@ const StyledWrapper = styled.div`
+     display: flex;
+     flex-direction: column;
+     gap: 12px;
++    scrollbar-width: none;
+ 
+     &::-webkit-scrollbar {
+-      width: 4px;
+-    }
+-    &::-webkit-scrollbar-track {
+-      background: transparent;
+-    }
+-    &::-webkit-scrollbar-thumb {
+-      background: ${(props) => props.theme.scrollbar.color};
+-      border-radius: 2px;
++      display: none;
+     }
+   }
+ 
+@@ -535,6 +529,8 @@ const StyledWrapper = styled.div`
+ 
+     h1, h2, h3, h4, h5, h6 {
+       margin: 10px 0 6px 0;
++      padding-bottom: 0;
++      border-bottom: none;
+       font-weight: 600;
+       line-height: 1.3;
+       &:first-child { margin-top: 0; }
+@@ -823,6 +819,90 @@ const StyledWrapper = styled.div`
+     }
+   }
+ 
++  .typewriter-root {
++    display: contents;
++  }
++
++  .wait {
++    display: flex;
++    align-items: baseline;
++    margin-bottom: 6px;
++    font-size: 13px;
++    font-weight: 500;
++
++    .shim {
++      background: linear-gradient(
++        100deg,
++        ${(props) => props.theme.colors.text.muted} 20%,
++        ${(props) => props.theme.text} 38%,
++        ${(props) => props.theme.brand} 50%,
++        ${(props) => props.theme.text} 62%,
++        ${(props) => props.theme.colors.text.muted} 80%
++      );
++      background-size: 220% 100%;
++      -webkit-background-clip: text;
++      background-clip: text;
++      color: transparent;
++      animation: aiShim 1.8s linear infinite;
++    }
++
++    i {
++      display: inline-block;
++      font-style: normal;
++      color: ${(props) => props.theme.colors.text.muted};
++      animation: aiJump 1.2s infinite;
++    }
++    i:nth-of-type(2) { animation-delay: 0.18s; }
++    i:nth-of-type(3) { animation-delay: 0.36s; }
++  }
++
++  .stream-text {
++    .ch { animation: aiFade 0.26s ease-out both; }
++    .ch.hz {
++      display: inline-block;
++      animation: aiRise 0.34s cubic-bezier(0.25, 0.8, 0.35, 1) both;
++    }
++    .caret {
++      display: inline-block;
++      width: 2px;
++      height: 1em;
++      margin-left: 2px;
++      vertical-align: text-bottom;
++      background: ${(props) => props.theme.brand};
++      animation: blink 1s infinite;
++    }
++  }
++
++  @media (prefers-reduced-motion: reduce) {
++    .wait .shim {
++      background: none;
++      color: ${(props) => props.theme.colors.text.muted};
++      animation: none;
++    }
++    .wait i, .stream-text .ch, .stream-text .ch.hz { animation: none; }
++  }
++
++  @keyframes aiShim {
++    from { background-position: 120% 0; }
++    to { background-position: -100% 0; }
++  }
++
++  @keyframes aiJump {
++    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
++    30% { transform: translateY(-4px); opacity: 1; }
++  }
++
++  @keyframes aiFade {
++    from { opacity: 0; }
++    to { opacity: 1; }
++  }
++
++  @keyframes aiRise {
++    0% { opacity: 0; transform: translateY(6px); color: ${(props) => props.theme.brand}; }
++    65% { opacity: 1; transform: translateY(-1.5px); }
++    100% { opacity: 1; transform: none; }
++  }
++
+   @keyframes fadeIn {
+     from { opacity: 0; transform: translateY(10px); }
+     to { opacity: 1; transform: translateY(0); }
+diff --git a/packages/bruno-app/src/components/AiChatSidebar/Typewriter/appendOnly.js b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/appendOnly.js
+new file mode 100644
+index 0000000..9b42d58
+--- /dev/null
++++ b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/appendOnly.js
+@@ -0,0 +1,196 @@
++// 只在末尾追加的渲染：已画好的内容原样保留，只给末尾接上新字，不整块重写 innerHTML，
++// 这样动画不会被打断、也不会闪。
++//
++// 字是一个个喂进一个小的流式 markdown 解析器的：标题、加粗、斜体、行内代码、列表、引用
++// 在字出来的同时就变成对应的元素，用的标签和最终的 markdown 渲染一致，所以收尾换成最终排版时几乎不变。
++// 表格、链接等不常见的写法在放字阶段保持原样，收尾换成最终排版后才变化。
++const HAN = /[㐀-鿿]/;
++const BATCH_DELAY_STEP = 14;
++const BATCH_DELAY_MAX = 160;
++// 一次追加太多（比如页面隐藏后一次放完）就不做动画，避免生成成千上万个 span。
++const MAX_ANIMATED_BATCH = 40;
++
++const settle = (event) => {
++  const span = event.currentTarget;
++  if (span.parentNode) span.replaceWith(span.ownerDocument.createTextNode(span.textContent));
++};
++
++const appendPlain = (element, text) => {
++  const last = element.lastChild;
++  if (last && last.nodeType === 3) last.appendData(text);
++  else element.appendChild(element.ownerDocument.createTextNode(text));
++};
++
++const appendChar = (element, char, batch) => {
++  if (!batch.animate || /\s/.test(char)) {
++    appendPlain(element, char);
++    return;
++  }
++  const span = element.ownerDocument.createElement('span');
++  span.className = HAN.test(char) ? 'ch hz' : 'ch';
++  span.style.animationDelay = `${Math.min(batch.index * BATCH_DELAY_STEP, BATCH_DELAY_MAX)}ms`;
++  batch.index += 1;
++  span.textContent = char;
++  span.addEventListener('animationend', settle, { once: true });
++  element.appendChild(span);
++};
++
++const freshParser = () => ({
++  consumed: '',
++  block: null,
++  stack: [],
++  list: null,
++  lineBuffer: '',
++  atLineStart: true,
++  softBreak: false,
++  pendingStar: false
++});
++
++export const createAppendState = () => ({ ...freshParser(), caret: null });
++
++const container = (state) => (state.stack.length ? state.stack[state.stack.length - 1].element : state.block.inline);
++
++const startBlock = (host, state, kind) => {
++  const doc = host.ownerDocument;
++  let element;
++  let inline;
++  if (kind === 'ul' || kind === 'ol') {
++    if (!state.list || state.list.kind !== kind) {
++      state.list = { kind, element: host.appendChild(doc.createElement(kind)) };
++    }
++    element = state.list.element.appendChild(doc.createElement('li'));
++    inline = element;
++  } else {
++    state.list = null;
++    if (kind === 'quote') {
++      element = host.appendChild(doc.createElement('blockquote'));
++      inline = element.appendChild(doc.createElement('p'));
++    } else {
++      element = host.appendChild(doc.createElement(kind));
++      inline = element;
++    }
++  }
++  state.block = { kind, element, inline };
++  state.stack = [];
++  state.softBreak = false;
++};
++
++const endBlock = (state) => {
++  state.block = null;
++  state.stack = [];
++  state.softBreak = false;
++  state.pendingStar = false;
++};
++
++const toggleInline = (host, state, kind) => {
++  const open = state.stack.findIndex((entry) => entry.kind === kind);
++  if (open >= 0) {
++    state.stack.length = open;
++    return;
++  }
++  const tag = { strong: 'strong', em: 'em', code: 'code' }[kind];
++  const element = container(state).appendChild(host.ownerDocument.createElement(tag));
++  state.stack.push({ kind, element });
++};
++
++// 行首的前缀（# - 1. > 等）要看完整才能判断块类型；判断前先不显示。
++const classifyLinePrefix = (buffer) => {
++  let match = buffer.match(/^(#{1,6}) $/);
++  if (match) return { kind: `h${match[1].length}` };
++  if (/^[-+*] $/.test(buffer)) return { kind: 'ul' };
++  if (/^\d{1,3}\. $/.test(buffer)) return { kind: 'ol' };
++  if (/^> $/.test(buffer)) return { kind: 'quote' };
++  if (/^#{1,6}$/.test(buffer) || /^[-+*]$/.test(buffer) || /^\d{1,3}\.?$/.test(buffer) || /^>$/.test(buffer)) return null;
++  return { kind: 'text' };
++};
++
++const emitText = (host, state, char, batch) => {
++  if (!state.block) startBlock(host, state, 'p');
++  if (state.softBreak) {
++    if (state.block.kind !== 'h1' && !/^h\d$/.test(state.block.kind)) {
++      container(state).appendChild(host.ownerDocument.createElement('br'));
++    }
++    state.softBreak = false;
++  }
++  const inCode = state.stack.some((entry) => entry.kind === 'code');
++  if (!inCode && state.pendingStar) {
++    state.pendingStar = false;
++    if (char === '*') {
++      toggleInline(host, state, 'strong');
++      return;
++    }
++    const emOpen = state.stack.some((entry) => entry.kind === 'em');
++    if (emOpen || !/\s/.test(char)) toggleInline(host, state, 'em');
++    else appendChar(container(state), '*', batch);
++  }
++  if (char === '`') {
++    toggleInline(host, state, 'code');
++  } else if (char === '*' && !inCode) {
++    state.pendingStar = true;
++  } else {
++    appendChar(container(state), char, batch);
++  }
++};
++
++const feed = (host, state, char, batch) => {
++  if (char === '\n') {
++    if (state.atLineStart && state.lineBuffer === '') {
++      endBlock(state);
++      return;
++    }
++    if (state.lineBuffer) {
++      // 行首前缀没等到下文就换行，按普通文字处理。
++      const pending = state.lineBuffer;
++      state.lineBuffer = '';
++      state.atLineStart = false;
++      for (const c of pending) emitText(host, state, c, batch);
++    }
++    if (state.block && /^h\d$/.test(state.block.kind)) {
++      endBlock(state);
++    } else {
++      state.softBreak = Boolean(state.block);
++    }
++    state.atLineStart = true;
++    return;
++  }
++
++  if (state.atLineStart) {
++    if (char === ' ' && state.lineBuffer === '') return;
++    state.lineBuffer += char;
++    const decision = classifyLinePrefix(state.lineBuffer);
++    if (!decision) return;
++    const pending = state.lineBuffer;
++    state.lineBuffer = '';
++    state.atLineStart = false;
++    if (decision.kind === 'text') {
++      for (const c of pending) emitText(host, state, c, batch);
++    } else {
++      startBlock(host, state, decision.kind);
++    }
++    return;
++  }
++  emitText(host, state, char, batch);
++};
++
++export const renderAppendOnly = (host, state, text, showCaret) => {
++  const doc = host.ownerDocument;
++  if (!state.caret) {
++    state.caret = doc.createElement('span');
++    state.caret.className = 'caret';
++  }
++  state.caret.remove();
++
++  let animate = true;
++  if (!text.startsWith(state.consumed)) {
++    // 文本和已渲染的对不上（回复最终内容与流式文本不同）才整个重来。
++    host.textContent = '';
++    Object.assign(state, freshParser());
++    animate = false;
++  }
++  const added = text.slice(state.consumed.length);
++  const batch = { index: 0, animate: animate && Array.from(added).length <= MAX_ANIMATED_BATCH };
++  for (const char of added) feed(host, state, char, batch);
++  state.consumed = text;
++
++  if (showCaret && state.block) state.block.element.appendChild(state.caret);
++};
+diff --git a/packages/bruno-app/src/components/AiChatSidebar/Typewriter/appendOnly.spec.js b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/appendOnly.spec.js
+new file mode 100644
+index 0000000..7c84e27
+--- /dev/null
++++ b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/appendOnly.spec.js
+@@ -0,0 +1,106 @@
++import { createAppendState, renderAppendOnly } from './appendOnly';
++
++const setup = () => {
++  const host = document.createElement('div');
++  document.body.appendChild(host);
++  return { host, state: createAppendState() };
++};
++const render = (ctx, text, caret = false) => renderAppendOnly(ctx.host, ctx.state, text, caret);
++
++describe('renderAppendOnly', () => {
++  it('标题、加粗、行内代码边放边排版，记号本身不显示', () => {
++    const ctx = setup();
++    render(ctx, '## 标题\n\n正文 **粗体** 与 `代码`。');
++    expect(ctx.host.querySelector('h2').textContent).toBe('标题');
++    expect(ctx.host.querySelector('strong').textContent).toBe('粗体');
++    expect(ctx.host.querySelector('code').textContent).toBe('代码');
++    expect(ctx.host.textContent).not.toMatch(/[#*`]/);
++  });
++
++  it('已渲染的元素保持同一个节点，只在末尾追加', () => {
++    const ctx = setup();
++    render(ctx, '## 标');
++    const heading = ctx.host.querySelector('h2');
++    render(ctx, '## 标题二\n\n第二段');
++    expect(ctx.host.querySelector('h2')).toBe(heading);
++    expect(heading.textContent).toBe('标题二');
++    expect(ctx.host.querySelectorAll('p')).toHaveLength(1);
++  });
++
++  it('一个个字喂进去和一次喂完结果一样', () => {
++    const text = '## 第一步\n\n先确认 **状态码** 是 200。\n\n- 甲\n- 乙\n\n1. 一\n2. 二\n\n> 引用 *斜体*';
++    const whole = setup();
++    render(whole, text);
++    const stepwise = setup();
++    for (let i = 1; i <= text.length; i++) render(stepwise, text.slice(0, i));
++    const normalize = (el) => el.textContent.replace(/\s+/g, '') + '|' + [...el.querySelectorAll('*')].filter((n) => !n.classList.contains('ch') && !n.classList.contains('caret')).map((n) => n.tagName).join(',');
++    expect(normalize(stepwise.host)).toBe(normalize(whole.host));
++  });
++
++  it('列表、引用和换行', () => {
++    const ctx = setup();
++    render(ctx, '- 甲\n- 乙\n\n1. 一\n2. 二\n\n> 引用\n\n行一\n行二');
++    expect(ctx.host.querySelectorAll('ul > li')).toHaveLength(2);
++    expect(ctx.host.querySelectorAll('ol > li')).toHaveLength(2);
++    expect(ctx.host.querySelector('blockquote p').textContent).toBe('引用');
++    expect(ctx.host.querySelectorAll('br')).toHaveLength(1);
++  });
++
++  it('没写完的记号不先显示出来', () => {
++    const ctx = setup();
++    render(ctx, '正文 *');
++    expect(ctx.host.textContent).toBe('正文 ');
++    render(ctx, '正文 **粗');
++    expect(ctx.host.querySelector('strong').textContent).toBe('粗');
++  });
++
++  it('汉字带 hz 类，其他字符只淡入，空白不包 span', () => {
++    const ctx = setup();
++    render(ctx, '好a 1');
++    const spans = [...ctx.host.querySelectorAll('span.ch')];
++    expect(spans.map((s) => s.textContent)).toEqual(['好', 'a', '1']);
++    expect(spans[0].classList.contains('hz')).toBe(true);
++    expect(spans[1].classList.contains('hz')).toBe(false);
++  });
++
++  it('同一批字的动画延迟递增并封顶', () => {
++    const ctx = setup();
++    render(ctx, 'abcdefghijklmnop');
++    const delays = [...ctx.host.querySelectorAll('span.ch')].map((s) => parseInt(s.style.animationDelay, 10));
++    expect(delays[0]).toBe(0);
++    expect(delays[1]).toBe(14);
++    expect(Math.max(...delays)).toBe(160);
++  });
++
++  it('动画结束后 span 换回普通文字', () => {
++    const ctx = setup();
++    render(ctx, 'ab');
++    ctx.host.querySelector('span.ch').dispatchEvent(new Event('animationend'));
++    expect(ctx.host.querySelectorAll('span.ch')).toHaveLength(1);
++    expect(ctx.host.textContent).toBe('ab');
++  });
++
++  it('文本对不上时才整个重来', () => {
++    const ctx = setup();
++    render(ctx, '旧内容');
++    render(ctx, '新内容');
++    expect(ctx.host.textContent).toBe('新内容');
++  });
++
++  it('一次追加很多字时不生成 span', () => {
++    const ctx = setup();
++    render(ctx, 'x'.repeat(200));
++    expect(ctx.host.querySelectorAll('span.ch')).toHaveLength(0);
++    expect(ctx.host.textContent).toHaveLength(200);
++  });
++
++  it('光标在最后一块末尾，结束后移除', () => {
++    const ctx = setup();
++    render(ctx, '甲\n\n乙', true);
++    const blocks = ctx.host.querySelectorAll('p');
++    expect(blocks[1].lastChild.className).toBe('caret');
++    expect(blocks[0].querySelector('.caret')).toBeNull();
++    render(ctx, '甲\n\n乙丙', false);
++    expect(ctx.host.querySelector('.caret')).toBeNull();
++  });
++});
+diff --git a/packages/bruno-app/src/components/AiChatSidebar/Typewriter/index.js b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/index.js
+new file mode 100644
+index 0000000..7caeaba
+--- /dev/null
++++ b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/index.js
+@@ -0,0 +1,70 @@
++import React, { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
++import { useTypewriter, hasTypewriterProgress, flushTypewriters } from './useTypewriter';
++import { createAppendState, renderAppendOnly } from './appendOnly';
++
++export { flushTypewriters };
++export { paceTimeline } from './pacing';
++
++/**
++ * 包住一条 AI 回复：children 接收已显示的文字（shown）和是否还在放字（typing）。
++ * 只有挂载时就在流式输出、或有未放完的进度的消息才做动画；历史消息直接显示。
++ */
++export const TypewriterMessage = ({ id, content, isStreaming, scrollRef, followRef, onTypingChange, children }) => {
++  const rootRef = useRef(null);
++  const [animate] = useState(() => Boolean(isStreaming) || hasTypewriterProgress(id));
++  const { shown, typing } = useTypewriter({
++    id,
++    text: content,
++    done: !isStreaming,
++    animate,
++    scrollRef,
++    followRef,
++    rootRef
++  });
++
++  useEffect(() => {
++    if (!onTypingChange) return undefined;
++    onTypingChange(typing);
++    return () => onTypingChange(false);
++  }, [typing, onTypingChange]);
++
++  return (
++    <div ref={rootRef} className="typewriter-root">
++      {children(shown, typing)}
++    </div>
++  );
++};
++
++/** 流式输出中的一段文字：只在末尾追加，已渲染的内容不重写。 */
++export const StreamingText = ({ text, showCaret }) => {
++  const hostRef = useRef(null);
++  const stateRef = useRef(null);
++
++  useEffect(() => {
++    if (!stateRef.current) stateRef.current = createAppendState();
++    renderAppendOnly(hostRef.current, stateRef.current, text, showCaret);
++  });
++
++  // markdown-body 类让国际化模块不去翻译 AI 输出的内容。
++  return <div ref={hostRef} className="prose markdown-body stream-text" />;
++};
++
++export const ThinkingIndicator = () => (
++  <div className="wait">
++    <span className="shim">想一下</span>
++    <i>.</i>
++    <i>.</i>
++    <i>.</i>
++  </div>
++);
++
++// React 19 按对象引用比较 dangerouslySetInnerHTML，每次渲染都会重写 DOM；
++// 内容没变就不能再碰，否则历史消息在每一帧都被拆掉重建，看起来一闪一闪。
++export const MarkdownHtml = memo(({ html }) => {
++  const hostRef = useRef(null);
++  useLayoutEffect(() => {
++    if (hostRef.current && hostRef.current.innerHTML !== html) hostRef.current.innerHTML = html;
++  }, [html]);
++  return <div ref={hostRef} />;
++});
++MarkdownHtml.displayName = 'MarkdownHtml';
+diff --git a/packages/bruno-app/src/components/AiChatSidebar/Typewriter/pacing.js b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/pacing.js
+new file mode 100644
+index 0000000..ff36f45
+--- /dev/null
++++ b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/pacing.js
+@@ -0,0 +1,43 @@
++// 匀速出字的参数与纯计算。固定速度，不随积压加快，也不会中途把剩下的一次放完。
++export const CPS = 18;
++// 单次最多按多长时间结算，防止电脑休眠恢复后一次放出大段；正常使用中帧间隔远小于它。
++export const MAX_DT = 1;
++export const GLIDE_EASE = 0.22;
++
++// 按“字”（码点）前进，下标是 UTF-16 位置，避免把 emoji 切成两半。
++export const advance = (text, index, count) => {
++  let i = index;
++  for (let n = 0; n < count && i < text.length; n++) {
++    i += text.codePointAt(i) > 0xffff ? 2 : 1;
++  }
++  return i;
++};
++
++export const countChars = (text, from) => {
++  let count = 0;
++  for (let i = from; i < text.length; count++) {
++    i += text.codePointAt(i) > 0xffff ? 2 : 1;
++  }
++  return count;
++};
++
++export const glideStep = (gap) => Math.max(1, Math.ceil(gap * GLIDE_EASE));
++
++// 回复结束后等剩余字放完的保底时间：只为防止异常时卡死，正常放完远早于它。
++export const flushDeadlineMs = (remainingChars) => (remainingChars / CPS) * 1250 + 4000;
++
++// 工具调用组按它在全文里的位置出现：文字没放到那里之前不显示，放到之后位置固定。
++export const paceTimeline = (parts, shownLength) => {
++  const paced = [];
++  let position = 0;
++  for (const part of parts) {
++    if (part.type === 'tools') {
++      if (shownLength >= position) paced.push(part);
++      continue;
++    }
++    const visible = part.content.slice(0, Math.max(0, shownLength - position));
++    if (visible) paced.push({ ...part, content: visible });
++    position += part.content.length;
++  }
++  return paced;
++};
+diff --git a/packages/bruno-app/src/components/AiChatSidebar/Typewriter/pacing.spec.js b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/pacing.spec.js
+new file mode 100644
+index 0000000..d53fde5
+--- /dev/null
++++ b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/pacing.spec.js
+@@ -0,0 +1,41 @@
++import { CPS, advance, countChars, glideStep, flushDeadlineMs, paceTimeline } from './pacing';
++
++describe('pacing', () => {
++  it('固定速度是 18 字/秒', () => {
++    expect(CPS).toBe(18);
++  });
++
++  it('按字前进，不把 emoji 切成两半', () => {
++    const text = 'a😀b';
++    expect(advance(text, 0, 1)).toBe(1);
++    expect(advance(text, 1, 1)).toBe(3);
++    expect(advance(text, 0, 10)).toBe(text.length);
++    expect(countChars(text, 0)).toBe(3);
++    expect(countChars(text, 1)).toBe(2);
++  });
++
++  it('滑动步长至少 1 像素，随距离缩小', () => {
++    expect(glideStep(0.2)).toBe(1);
++    expect(glideStep(100)).toBe(22);
++  });
++
++  it('保底超时只比正常放完时间多一点', () => {
++    expect(flushDeadlineMs(0)).toBe(4000);
++    expect(flushDeadlineMs(36)).toBe(6500);
++  });
++
++  it('工具组在文字放到它的位置前不显示，放到后位置固定', () => {
++    const parts = [
++      { type: 'text', content: 'abcde' },
++      { type: 'tools', activities: [] },
++      { type: 'text', content: 'fghij' }
++    ];
++    expect(paceTimeline(parts, 3)).toEqual([{ type: 'text', content: 'abc' }]);
++    expect(paceTimeline(parts, 5).map((p) => p.type)).toEqual(['text', 'tools']);
++    expect(paceTimeline(parts, 7)).toEqual([
++      { type: 'text', content: 'abcde' },
++      { type: 'tools', activities: [] },
++      { type: 'text', content: 'fg' }
++    ]);
++  });
++});
+diff --git a/packages/bruno-app/src/components/AiChatSidebar/Typewriter/useTypewriter.js b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/useTypewriter.js
+new file mode 100644
+index 0000000..0a1aca2
+--- /dev/null
++++ b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/useTypewriter.js
+@@ -0,0 +1,162 @@
++import { useEffect, useRef, useState } from 'react';
++import { CPS, MAX_DT, advance, countChars, glideStep, flushDeadlineMs } from './pacing';
++
++// 放到哪里了。切走再切回、弹出/停靠重新挂载时从原处接着放，不从头来，也不补进度。
++const progress = new Map();
++const flushers = new Set();
++
++export const hasTypewriterProgress = (id) => progress.has(id);
++
++// 用户点“停止”或发新消息时，立刻结束当前的放字。
++export const flushTypewriters = () => flushers.forEach((flush) => flush());
++
++const resumeShown = (id, text) => {
++  const saved = progress.get(id);
++  return saved ? text.slice(0, Math.min(saved.length, text.length)) : '';
++};
++
++// 跟随：只有用户没有往上翻（followRef 为真）时才平滑往下滑。返回是否还需要继续滑。
++const glide = (element, followRef) => {
++  if (!element || !followRef.current) return false;
++  const gap = element.scrollHeight - element.scrollTop - element.clientHeight;
++  if (gap <= 0) return false;
++  element.scrollTop += glideStep(gap);
++  return gap > 1;
++};
++
++/**
++ * 把后端收到的全文（text）按固定速度放出来，返回已显示的部分。
++ * 网络收到的字只进 text，绝不直接渲染。
++ */
++export const useTypewriter = ({ id, text, done, animate, scrollRef, followRef, rootRef }) => {
++  const [stored, setStored] = useState(() => (animate ? resumeShown(id, text) : text));
++  // 流式文本只会往后追加；对不上（比如最终内容和流式文本不同）就直接显示全文。
++  const shown = animate && text.startsWith(stored) ? stored : text;
++  const typing = animate && (!done || shown.length < text.length);
++
++  const shownRef = useRef(shown);
++  const textRef = useRef(text);
++  const doneRef = useRef(done);
++  const wakeRef = useRef(null);
++  const flushRef = useRef(null);
++
++  useEffect(() => {
++    shownRef.current = shown;
++    textRef.current = text;
++    doneRef.current = done;
++    if (wakeRef.current) wakeRef.current();
++  });
++
++  useEffect(() => {
++    if (!animate) return undefined;
++    // 弹出窗口是另一个 document，定时器和可见性都要用它自己的 window。
++    const win = (rootRef.current && rootRef.current.ownerDocument.defaultView) || window;
++    const loop = { raf: null, timeout: null, carry: 0, last: 0, flush: false, step: null };
++
++    // 记住用的是 rAF 还是 setTimeout，两种编号会撞号，不能互相取消。
++    const cancel = () => {
++      if (loop.raf !== null) win.cancelAnimationFrame(loop.raf);
++      if (loop.timeout !== null) win.clearTimeout(loop.timeout);
++      loop.raf = null;
++      loop.timeout = null;
++    };
++
++    // 页面不可见时浏览器会把定时器降到很慢，这里仍按真实经过的时间结算，所以速度不变。
++    const schedule = () => {
++      if (loop.raf !== null || loop.timeout !== null) return;
++      if (win.document.hidden) {
++        loop.timeout = win.setTimeout(() => {
++          loop.timeout = null;
++          loop.step();
++        }, 30);
++      } else {
++        loop.raf = win.requestAnimationFrame(() => {
++          loop.raf = null;
++          loop.step();
++        });
++      }
++    };
++
++    const tick = () => {
++      const now = win.performance.now();
++      const dt = Math.min(MAX_DT, Math.max(0, (now - loop.last) / 1000));
++      loop.last = now;
++
++      const full = textRef.current;
++      let current = shownRef.current;
++      if (!full.startsWith(current)) current = full;
++
++      if (loop.flush) {
++        current = full;
++      } else if (current.length < full.length) {
++        loop.carry += CPS * dt;
++        const count = Math.floor(loop.carry);
++        loop.carry -= count;
++        if (count > 0) current = full.slice(0, advance(full, current.length, count));
++      }
++
++      if (current !== shownRef.current) {
++        shownRef.current = current;
++        setStored(current);
++      }
++      progress.set(id, { length: current.length });
++
++      const moreToGlide = glide(scrollRef.current, followRef);
++      const drained = current.length >= full.length;
++      if (drained && doneRef.current) {
++        progress.delete(id);
++        loop.flush = false;
++        return;
++      }
++      // 字放完且已滑到底就停，下一团字来了由 wake 重新启动。
++      if (!drained || moreToGlide) schedule();
++    };
++    loop.step = tick;
++
++    const wake = () => {
++      if (loop.raf !== null || loop.timeout !== null) return;
++      loop.last = win.performance.now();
++      schedule();
++    };
++    const flush = () => {
++      loop.flush = true;
++      cancel();
++      loop.last = win.performance.now();
++      schedule();
++    };
++    // 可见性变化只是在 rAF 和定时器之间切换，不改变速度。
++    const handleVisibility = () => {
++      cancel();
++      schedule();
++    };
++
++    wakeRef.current = wake;
++    flushRef.current = flush;
++    flushers.add(flush);
++    win.document.addEventListener('visibilitychange', handleVisibility);
++    win.addEventListener('pagehide', flush);
++    wake();
++
++    return () => {
++      cancel();
++      flushers.delete(flush);
++      win.document.removeEventListener('visibilitychange', handleVisibility);
++      win.removeEventListener('pagehide', flush);
++      wakeRef.current = null;
++      flushRef.current = null;
++    };
++  }, [animate, id, rootRef, scrollRef, followRef]);
++
++  // 回复结束后等剩余字放完，但设保底超时，不能卡死。
++  useEffect(() => {
++    if (!animate || !done) return undefined;
++    const win = (rootRef.current && rootRef.current.ownerDocument.defaultView) || window;
++    const remaining = countChars(textRef.current, shownRef.current.length);
++    const timer = win.setTimeout(() => {
++      if (flushRef.current) flushRef.current();
++    }, flushDeadlineMs(remaining));
++    return () => win.clearTimeout(timer);
++  }, [animate, done, rootRef]);
++
++  return { shown, typing };
++};
+diff --git a/packages/bruno-app/src/components/AiChatSidebar/index.js b/packages/bruno-app/src/components/AiChatSidebar/index.js
+index e012048..f5892f7 100644
+--- a/packages/bruno-app/src/components/AiChatSidebar/index.js
++++ b/packages/bruno-app/src/components/AiChatSidebar/index.js
+@@ -57,6 +57,7 @@ import DiffView from './DiffView';
+ import AssistantCodeBlock from './AssistantCodeBlock';
+ import { PROCESSING_STAGES, CONTENT_TYPE_LABELS, SUGGESTIONS_BY_TYPE, PLACEHOLDER_BY_TYPE } from './constants';
+ import { renderMarkdown, parseMessageSegments } from './utils';
++import { TypewriterMessage, StreamingText, MarkdownHtml, ThinkingIndicator, flushTypewriters, paceTimeline } from './Typewriter';
+ 
+ const SELECTED_MODEL_LS_KEY = 'bruno.ai.chat.selectedModel';
+ const AUTO_MODEL_ID = '';
+@@ -212,9 +213,13 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
+   const [resizing, setResizing] = useState(false);
+   const messagesEndRef = useRef(null);
+   const messagesContainerRef = useRef(null);
++  // 是否跟随最新内容：用户往上翻就停止，翻回底部附近再恢复。
+   const isNearBottomRef = useRef(true);
++  const lastUserScrollRef = useRef(0);
+   const textareaRef = useRef(null);
+   const wasLoadingRef = useRef(false);
++  const messageCountRef = useRef(0);
++  const [isTyping, setIsTyping] = useState(false);
+ 
+   const isOpen = useSelector((state) => state.chat.isOpen);
+   const allChats = useSelector((state) => state.chat.chats);
+@@ -461,17 +466,27 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
+     messagesEndRef.current?.scrollIntoView({ behavior });
+   }, []);
+ 
++  // 只有用户自己滚动才改变“是否跟随”；内容变高变矮引起的位置变化不算用户操作。
+   const handleMessagesScroll = useCallback(() => {
+     const el = messagesContainerRef.current;
+-    if (!el) return;
+-    isNearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
++    if (!el || Date.now() - lastUserScrollRef.current > 300) return;
++    isNearBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 24;
++  }, []);
++
++  const handleMessagesUserScroll = useCallback((e) => {
++    lastUserScrollRef.current = Date.now();
++    if (e.deltaY < 0) isNearBottomRef.current = false;
+   }, []);
+ 
+   useEffect(() => {
+     if (!isNearBottomRef.current) return;
+-    const behavior = messages.some((m) => m.isStreaming) ? 'auto' : 'smooth';
+-    scrollToBottom(behavior);
+-  }, [messages, scrollToBottom]);
++    const streaming = isTyping || messages.some((m) => m.isStreaming);
++    const countChanged = messages.length !== messageCountRef.current;
++    messageCountRef.current = messages.length;
++    // 流式输出期间由 Typewriter 逐帧平滑滚动，这里不再每个字块都滚一次。
++    if (streaming && !countChanged) return;
++    scrollToBottom(streaming ? 'auto' : 'smooth');
++  }, [messages, isTyping, scrollToBottom]);
+ 
+   useEffect(() => {
+     if (isOpen) textareaRef.current?.focus();
+@@ -549,6 +564,8 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
+     e?.preventDefault();
+     if (!input.trim() || isLoading || availableModels.length === 0) return;
+ 
++    flushTypewriters();
++    isNearBottomRef.current = true;
+     const text = input.trim();
+     setInput('');
+     setProcessingStage('sending');
+@@ -572,7 +589,8 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
+   };
+ 
+   const handleStop = () => {
+-    dispatch(stopAiStream(activeTabUid));
++    flushTypewriters();
++    if (isLoading) dispatch(stopAiStream(activeTabUid));
+     setProcessingStage(null);
+   };
+ 
+@@ -722,100 +740,112 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
+     const hasPendingTool = activities.some((a) => !a.done);
+     const content = msg.content || '';
+ 
+-    const showThinking = isStreaming && !content && activities.length === 0;
+     const showWorking = isStreaming && activities.length > 0 && !hasPendingTool;
+-    const timeline = buildMessageTimeline(content, activities);
++    const fullTimeline = buildMessageTimeline(content, activities);
+ 
+     return (
+       <div key={index} className={`message ${msg.role} ${isStreaming ? 'streaming' : ''}`}>
+         <div className="message-content">
+           {isUser ? content : (
+-            <>
+-              {showThinking && (
+-                <div className="message-status">
+-                  <span className="message-status__spinner" />
+-                  <span>Thinking…</span>
+-                </div>
+-              )}
+-
+-              {timeline.map((part, partIndex) => {
+-                if (part.type === 'tools') {
+-                  return <ToolActivityGroup key={`tools-${partIndex}`} activities={part.activities} />;
+-                }
+-                const segments = parseMessageSegments(part.content);
+-                const isLastTextPart = !timeline.slice(partIndex + 1).some((p) => p.type === 'text');
++            <TypewriterMessage
++              id={`${activeTabUid}:${index}`}
++              content={content}
++              isStreaming={isStreaming}
++              scrollRef={messagesContainerRef}
++              followRef={isNearBottomRef}
++              onTypingChange={setIsTyping}
++            >
++              {(shown, typing) => {
++                const timeline = typing ? paceTimeline(fullTimeline, shown.length) : fullTimeline;
++                const showThinking = (isStreaming || typing) && !shown && activities.length === 0;
+                 return (
+-                  <React.Fragment key={`text-${partIndex}`}>
+-                    {segments.map((segment, segIndex) => {
+-                      const isLastSegment = isLastTextPart && segIndex === segments.length - 1;
+-                      if (segment.type === 'code') {
+-                        return (
+-                          <AssistantCodeBlock
+-                            key={`p${partIndex}-s${segIndex}`}
+-                            content={segment.content}
+-                            language={segment.language}
+-                            isOpen={segment.isOpen}
+-                            isStreaming={isStreaming}
+-                            isLast={isLastSegment}
+-                          />
+-                        );
++                  <>
++                    {showThinking && <ThinkingIndicator />}
++
++                    {timeline.map((part, partIndex) => {
++                      if (part.type === 'tools') {
++                        return <ToolActivityGroup key={`tools-${partIndex}`} activities={part.activities} />;
+                       }
++                      const segments = parseMessageSegments(part.content);
++                      const isLastTextPart = !timeline.slice(partIndex + 1).some((p) => p.type === 'text');
+                       return (
+-                        <div key={`p${partIndex}-s${segIndex}`} className="prose markdown-body">
+-                          <div dangerouslySetInnerHTML={{ __html: renderMarkdown(segment.content) }} />
+-                          {isStreaming && isLastSegment && <span className="cursor">|</span>}
+-                        </div>
++                        <React.Fragment key={`text-${partIndex}`}>
++                          {segments.map((segment, segIndex) => {
++                            const isLastSegment = isLastTextPart && segIndex === segments.length - 1;
++                            if (segment.type === 'code') {
++                              return (
++                                <AssistantCodeBlock
++                                  key={`p${partIndex}-s${segIndex}`}
++                                  content={segment.content}
++                                  language={segment.language}
++                                  isOpen={segment.isOpen}
++                                  isStreaming={isStreaming || typing}
++                                  isLast={isLastSegment}
++                                />
++                              );
++                            }
++                            if (typing) {
++                              return <StreamingText key={`p${partIndex}-s${segIndex}`} text={segment.content} showCaret={isLastSegment} />;
++                            }
++                            return (
++                              <div key={`p${partIndex}-s${segIndex}`} className="prose markdown-body">
++                                <MarkdownHtml html={renderMarkdown(segment.content)} />
++                                {isStreaming && isLastSegment && <span className="cursor">|</span>}
++                              </div>
++                            );
++                          })}
++                        </React.Fragment>
+                       );
+                     })}
+-                  </React.Fragment>
+-                );
+-              })}
+ 
+-              {showWorking && (
+-                <div className="message-status">
+-                  <span className="message-status__spinner" />
+-                  <span>Working…</span>
+-                </div>
+-              )}
++                    {showWorking && (
++                      <div className="message-status">
++                        <span className="message-status__spinner" />
++                        <span>Working…</span>
++                      </div>
++                    )}
++
++                    {!isStreaming && !typing && msg.writes?.length > 0 && msg.writes.map((write, writeIdx) => {
++                      if (write.content === write.originalContent) return null;
++                      const liveContent = allContent[write.type] || '';
++                      const isStale = liveContent !== write.originalContent;
++                      const notRead = !write.wasRead;
++                      return (
++                        <DiffView
++                          key={`write-${writeIdx}`}
++                          originalCode={write.originalContent || ''}
++                          newCode={write.content}
++                          contentTypeLabel={CONTENT_TYPE_LABELS[write.type] || write.type}
++                          warning={
++                            notRead ? 'Content was not read first — changes may overwrite unrelated edits'
++                              : isStale ? 'Content has been modified since AI read it'
++                                : null
++                          }
++                          disableAccept={isStale || notRead}
++                          onAccept={() => handleApplyCode(write.content, write.originalContent, index, write.type, writeIdx)}
++                          onReject={() => handleRejectCode(index, writeIdx)}
++                          status={write.status}
++                        />
++                      );
++                    })}
+ 
+-              {!isStreaming && msg.writes?.length > 0 && msg.writes.map((write, writeIdx) => {
+-                if (write.content === write.originalContent) return null;
+-                const liveContent = allContent[write.type] || '';
+-                const isStale = liveContent !== write.originalContent;
+-                const notRead = !write.wasRead;
+-                return (
+-                  <DiffView
+-                    key={`write-${writeIdx}`}
+-                    originalCode={write.originalContent || ''}
+-                    newCode={write.content}
+-                    contentTypeLabel={CONTENT_TYPE_LABELS[write.type] || write.type}
+-                    warning={
+-                      notRead ? 'Content was not read first — changes may overwrite unrelated edits'
+-                        : isStale ? 'Content has been modified since AI read it'
+-                          : null
+-                    }
+-                    disableAccept={isStale || notRead}
+-                    onAccept={() => handleApplyCode(write.content, write.originalContent, index, write.type, writeIdx)}
+-                    onReject={() => handleRejectCode(index, writeIdx)}
+-                    status={write.status}
+-                  />
++                    {!isStreaming && !typing && !msg.writes && msg.code && msg.originalCode && msg.code !== msg.originalCode && (
++                      <DiffView
++                        originalCode={msg.originalCode || ''}
++                        newCode={msg.code}
++                        onAccept={() => handleApplyCode(msg.code, msg.originalCode, index, msg.contentType)}
++                        onReject={() => handleRejectCode(index)}
++                        status={msg.codeStatus}
++                      />
++                    )}
++
++                    {!isStreaming && !typing && msg.cancelled && (
++                      <div className="message-cancelled"><em>Cancelled</em></div>
++                    )}
++                  </>
+                 );
+-              })}
+-
+-              {!isStreaming && !msg.writes && msg.code && msg.originalCode && msg.code !== msg.originalCode && (
+-                <DiffView
+-                  originalCode={msg.originalCode || ''}
+-                  newCode={msg.code}
+-                  onAccept={() => handleApplyCode(msg.code, msg.originalCode, index, msg.contentType)}
+-                  onReject={() => handleRejectCode(index)}
+-                  status={msg.codeStatus}
+-                />
+-              )}
+-
+-              {!isStreaming && msg.cancelled && (
+-                <div className="message-cancelled"><em>Cancelled</em></div>
+-              )}
+-            </>
++              }}
++            </TypewriterMessage>
+           )}
+         </div>
+       </div>
+@@ -931,7 +961,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
+           </div>
+         </div>
+ 
+-        <div className="ai-sidebar-messages" ref={messagesContainerRef} onScroll={handleMessagesScroll}>
++        <div className="ai-sidebar-messages" ref={messagesContainerRef} onScroll={handleMessagesScroll} onWheel={handleMessagesUserScroll} onTouchMove={handleMessagesUserScroll}>
+           {messages.length === 0 ? renderEmptyState() : (
+             <>
+               {messages.map(renderMessage)}
+@@ -969,7 +999,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
+                     <ModelSelectorTrigger />
+                   </MenuDropdown>
+                 </div>
+-                {isLoading ? (
++                {isLoading || isTyping ? (
+                   <Button
+                     variant="filled"
+                     color="danger"
 diff --git a/packages/bruno-app/src/components/ResponsePane/index.js b/packages/bruno-app/src/components/ResponsePane/index.js
 index 24df524..12c5139 100644
 --- a/packages/bruno-app/src/components/ResponsePane/index.js
