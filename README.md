@@ -18,11 +18,13 @@
 | 路径 | 说明 |
 |---|---|
 | `bruno-4.4.0-zh.patch` | 完整补丁（以它为准），可直接套在官方 `v4.4.0` 上 |
+| `CHANGES.md` | 改动清单：每处改动的目的、碰了官方哪些文件、怎么在新版上重做 |
 | `i18n-zh/` | 补丁里翻译模块的副本，方便直接浏览词条 |
 | `i18n-zh/dict.js` | 手工整理的词条，同名时优先于 `dict-all.js` |
 | `i18n-zh/dict-all.js` | 从源码批量提取并翻译的约 1500 条 |
 | `scripts/build-zh-mac.sh` | 构建并打包的脚本 |
 | `scripts/zh-extract-strings.js` | 列出尚未翻译的界面英文（升级版本时用） |
+| `scripts/export-patch.sh` | 从本地源码分支重新生成补丁 |
 
 ## 构建
 
