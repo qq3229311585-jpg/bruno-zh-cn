@@ -78,10 +78,11 @@
 ### zh-009 Body 类型分段按钮（已完成）
 - 文件：`RequestPane/RequestBody/RequestBodyMode/index.js`、`StyledWrapper.js`（无/JSON/表单/文件并排，其余进“更多”）；`HttpRequestPane/index.js` 增加 `BodyPanel`，把它放在 Body 面板顶部。
 
-### zh-010 / zh-012 / zh-013 地址栏与发送（已完成）
-- 环境选择器放进 URL 栏（`QueryUrl/index.js`，集合头部那份仍保留）；生成代码、保存两个无字图标去掉，保存状态改灰色文字“已保存 / 未保存 · Cmd + S”。
-- `SendButton` 新增 `menuItems`（右侧小箭头，目前只有“生成代码”）与 `attached`（嵌进地址栏描边、浅橙底）；设计方案由 Opus 给出。
-- 文件：`RequestPane/QueryUrl/index.js`、`StyledWrapper.js`，`RequestPane/SendButton/index.js`、`StyledWrapper.js`。
+### zh-010 / zh-012 / zh-013 / zh-014 / zh-015 地址栏（已完成，最终状态）
+- 环境选择器放进地址栏最左边：`RequestPane/QueryUrl/index.js`、`GrpcQueryUrl/index.js`、`WsQueryUrl/index.js`（`WsQueryUrl/index.spec.js` 需 mock `EnvironmentSelector`）；同时删掉集合头部右上角那份：`RequestTabs/CollectionHeader/index.js`。
+- 保存状态：软盘图标换成灰色文字“已保存 / 未保存 · Cmd + S”（`QueryUrl/index.js`、`StyledWrapper.js`，颜色用 `theme.colors.text.subtext0/1`）；生成代码仍是原来的 `</>` 图标。
+- 地址栏描边/背景/聚焦样式由 Opus 设计（`QueryUrl/StyledWrapper.js`）。
+- 发送按钮：试过“嵌进地址栏的浅橙底 + 下拉箭头”，用户不喜欢，已**还原为官方样式**（`SendButton/` 与 v4.4.0 完全一致）。
 
 ### zh-011 响应摘要条与空状态（已完成）
 - 文件：`ResponsePane/index.js`（状态码/耗时/大小/格式/操作移到标签上方单独一行，不再依赖 `RIGHT_CONTENT_EXPANDED_WIDTH`）、`ResponsePane/StyledWrapper.js`、`ResponsePane/Placeholder/`（大图标和三行快捷键改为一行提示）。

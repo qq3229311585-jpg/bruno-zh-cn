@@ -1127,6 +1127,26 @@ index 232a424ce..731264fbd 100644
            confirmText={confirmText}
            cancelText={cancelText}
            handleCancel={() => closeModal({ type: 'button' })}
+diff --git a/packages/bruno-app/src/components/RequestPane/GrpcQueryUrl/index.js b/packages/bruno-app/src/components/RequestPane/GrpcQueryUrl/index.js
+index f6af285f3..37d1ae8a9 100644
+--- a/packages/bruno-app/src/components/RequestPane/GrpcQueryUrl/index.js
++++ b/packages/bruno-app/src/components/RequestPane/GrpcQueryUrl/index.js
+@@ -1,4 +1,5 @@
+ import React, { useState, useEffect, useRef } from 'react';
++import EnvironmentSelector from 'components/Environments/EnvironmentSelector';
+ import { useDispatch, useSelector } from 'react-redux';
+ import { requestUrlChanged, updateRequestMethod, updateRequestProtoPath } from 'providers/ReduxStore/slices/collections';
+ import { saveRequest, generateGrpcurlCommand } from 'providers/ReduxStore/slices/collections/actions';
+@@ -292,6 +293,9 @@ const GrpcQueryUrl = ({ item, collection, handleRun }) => {
+ 
+   return (
+     <StyledWrapper className="flex items-center relative" data-testid="grpc-query-url-container">
++      <div className="mr-2 flex items-center h-full">
++        <EnvironmentSelector collection={collection} />
++      </div>
+       <div className="flex items-center h-full method-selector-container">
+         <div className="flex items-center justify-center h-full px-[10px]" data-testid="grpc-method-indicator">
+           <span className="text-xs font-medium" style={{ color: theme.request.grpc }}>gRPC</span>
 diff --git a/packages/bruno-app/src/components/RequestPane/HttpRequestPane/index.js b/packages/bruno-app/src/components/RequestPane/HttpRequestPane/index.js
 index 10586ef1e..9667f9aa6 100644
 --- a/packages/bruno-app/src/components/RequestPane/HttpRequestPane/index.js
@@ -1281,34 +1301,21 @@ index 34850dd77..106a1c0e0 100644
  
  export default Wrapper;
 diff --git a/packages/bruno-app/src/components/RequestPane/QueryUrl/index.js b/packages/bruno-app/src/components/RequestPane/QueryUrl/index.js
-index fe4ea8d35..8709f08c7 100644
+index fe4ea8d35..ac6f8ceba 100644
 --- a/packages/bruno-app/src/components/RequestPane/QueryUrl/index.js
 +++ b/packages/bruno-app/src/components/RequestPane/QueryUrl/index.js
-@@ -18,7 +18,7 @@ import { saveRequest, cancelRequest } from 'providers/ReduxStore/slices/collecti
+@@ -18,7 +18,8 @@ import { saveRequest, cancelRequest } from 'providers/ReduxStore/slices/collecti
  import { getRequestFromCurlCommand } from 'utils/curl';
  import HttpMethodSelector from './HttpMethodSelector';
  import { useTheme } from 'providers/Theme';
 -import { IconDeviceFloppy, IconCode } from '@tabler/icons';
++import { IconCode } from '@tabler/icons';
 +import EnvironmentSelector from 'components/Environments/EnvironmentSelector';
  import SingleLineEditor from 'components/SingleLineEditor';
  import SendButton from 'components/RequestPane/SendButton';
  import { isMacOS } from 'utils/common/platform';
-@@ -29,7 +29,7 @@ import ToolHint from 'components/ToolHint';
- import toast from 'react-hot-toast';
- 
- const QueryUrl = ({ item, collection, handleRun }) => {
--  const { theme, storedTheme } = useTheme();
-+  const { storedTheme } = useTheme();
-   const dispatch = useDispatch();
-   const method = item.draft ? get(item, 'draft.request.method') : get(item, 'request.method');
-   const url = item.draft ? get(item, 'draft.request.url', '') : get(item, 'request.url', '');
-@@ -394,8 +394,14 @@ const QueryUrl = ({ item, collection, handleRun }) => {
-     e.stopPropagation();
-     dispatch(cancelRequest(item.cancelTokenUid, item, collection));
+@@ -396,6 +397,9 @@ const QueryUrl = ({ item, collection, handleRun }) => {
    };
-+  const sendMenuItems = [
-+    { id: 'generate-code', label: 'Generate Code', onClick: handleGenerateCode }
-+  ];
    return (
      <StyledWrapper className="flex items-center w-full">
 +      <div className="mr-2 flex items-center h-full">
@@ -1317,21 +1324,10 @@ index fe4ea8d35..8709f08c7 100644
        <div className="flex items-center h-full url-input-group">
          <div className="flex items-center h-full min-w-fit">
            <HttpMethodSelector method={method} onMethodSelect={onMethodSelect} />
-@@ -420,20 +426,9 @@ const QueryUrl = ({ item, collection, handleRun }) => {
-             showNewlineArrow={true}
-           />
-           <div className="flex items-center h-full mx-2 gap-3" id="request-actions">
--            <ToolHint text="Generate Code" toolhintId="http-generate-code" place="top" positionStrategy="fixed">
--              <div
--                className="flex items-center"
--                data-testid="generate-code-button"
--                onClick={(e) => {
--                  handleGenerateCode(e);
--                }}
--              >
--                <IconCode color={theme.requestTabs.icon.color} strokeWidth={1.5} size={20} className="cursor-pointer" />
--              </div>
--            </ToolHint>
+@@ -431,9 +435,9 @@ const QueryUrl = ({ item, collection, handleRun }) => {
+                 <IconCode color={theme.requestTabs.icon.color} strokeWidth={1.5} size={20} className="cursor-pointer" />
+               </div>
+             </ToolHint>
 -            <ToolHint text={`Save (${saveShortcut})`} toolhintId="http-save-request" place="top" positionStrategy="fixed">
 +            <ToolHint text={hasChanges ? `Save (${saveShortcut})` : 'All changes saved'} toolhintId="http-save-request" place="top" positionStrategy="fixed">
                <div
@@ -1340,7 +1336,7 @@ index fe4ea8d35..8709f08c7 100644
                  data-testid="save-request-button"
                  onClick={(e) => {
                    e.stopPropagation();
-@@ -441,23 +436,20 @@ const QueryUrl = ({ item, collection, handleRun }) => {
+@@ -441,12 +445,7 @@ const QueryUrl = ({ item, collection, handleRun }) => {
                    onSave();
                  }}
                >
@@ -1354,25 +1350,6 @@ index fe4ea8d35..8709f08c7 100644
                </div>
              </ToolHint>
            </div>
-         </div>
-+        <SendButton
-+          isLoading={isLoading || item.response?.stream?.running}
-+          onSend={handleRun}
-+          onCancel={handleCancelRequest}
-+          testId="send-arrow-icon"
-+          menuItems={sendMenuItems}
-+          attached
-+        />
-       </div>
--      <SendButton
--        isLoading={isLoading || item.response?.stream?.running}
--        onSend={handleRun}
--        onCancel={handleCancelRequest}
--        testId="send-arrow-icon"
--      />
-       {generateCodeItemModalOpen && (
-         <GenerateCodeItem
-           collectionUid={collection.uid}
 diff --git a/packages/bruno-app/src/components/RequestPane/RequestBody/RequestBodyMode/StyledWrapper.js b/packages/bruno-app/src/components/RequestPane/RequestBody/RequestBodyMode/StyledWrapper.js
 index 1b1225f07..69ae76d6d 100644
 --- a/packages/bruno-app/src/components/RequestPane/RequestBody/RequestBodyMode/StyledWrapper.js
@@ -1495,100 +1472,64 @@ index e48099d27..a5f16bfba 100644
            Prettify
          </button>
        )}
-diff --git a/packages/bruno-app/src/components/RequestPane/SendButton/StyledWrapper.js b/packages/bruno-app/src/components/RequestPane/SendButton/StyledWrapper.js
-index 5dbd067af..e8b58e39b 100644
---- a/packages/bruno-app/src/components/RequestPane/SendButton/StyledWrapper.js
-+++ b/packages/bruno-app/src/components/RequestPane/SendButton/StyledWrapper.js
-@@ -15,6 +15,50 @@ const StyledWrapper = styled.div`
-     width: 100%;
-     height: 100%;
-   }
-+
-+  .send-menu-trigger {
-+    display: flex;
-+    align-items: center;
-+    justify-content: center;
-+    height: 100%;
-+    width: 22px;
-+    margin-left: 1px;
-+    border-radius: 0 ${(props) => props.theme.border.radius.base} ${(props) => props.theme.border.radius.base} 0;
-+    background: ${(props) => props.theme.button2.color.primary.bg};
-+    color: ${(props) => props.theme.button2.color.primary.text};
-+    cursor: pointer;
-+  }
-+
-+  .send-menu-trigger:hover {
-+    filter: brightness(1.1);
-+  }
-+
-+  /* 内嵌在地址栏描边里：浅橙底、橙字、灰色分隔线 */
-+  &&.attached {
-+    border-left: ${(props) => props.theme.requestTabPanel.url.border};
-+    background: ${(props) => props.theme.button2.color.light.bg};
-+  }
-+
-+  &&.attached button {
-+    border: 0;
-+    border-radius: 0;
-+    font-weight: 500;
-+    padding: 0 0.9rem;
-+  }
-+
-+  &&.attached .send-menu-trigger {
-+    margin-left: 0;
-+    width: 24px;
-+    border-radius: 0;
-+    background: transparent;
-+    color: ${(props) => props.theme.button2.color.light.text};
-+    border-left: ${(props) => props.theme.requestTabPanel.url.border};
-+  }
-+
-+  &&.attached .send-menu-trigger:hover {
-+    filter: none;
-+    background: ${(props) => props.theme.button2.color.light.bg};
-+  }
- `;
- 
- export default StyledWrapper;
-diff --git a/packages/bruno-app/src/components/RequestPane/SendButton/index.js b/packages/bruno-app/src/components/RequestPane/SendButton/index.js
-index f59b62ca8..5ed3123b6 100644
---- a/packages/bruno-app/src/components/RequestPane/SendButton/index.js
-+++ b/packages/bruno-app/src/components/RequestPane/SendButton/index.js
-@@ -1,14 +1,17 @@
- import React from 'react';
-+import { IconChevronDown } from '@tabler/icons';
- import Button from 'ui/Button';
-+import MenuDropdown from 'ui/MenuDropdown';
- import StyledWrapper from './StyledWrapper';
- 
--const SendButton = ({ isLoading = false, disabled = false, onSend, onCancel, testId = 'send-request-btn' }) => {
-+// menuItems 可选：给出时在“发送”右侧多一个小箭头，展开更多操作（如生成代码）。
-+const SendButton = ({ isLoading = false, disabled = false, onSend, onCancel, menuItems = null, attached = false, testId = 'send-request-btn' }) => {
+diff --git a/packages/bruno-app/src/components/RequestPane/WsQueryUrl/index.js b/packages/bruno-app/src/components/RequestPane/WsQueryUrl/index.js
+index 8d25081fd..89093f409 100644
+--- a/packages/bruno-app/src/components/RequestPane/WsQueryUrl/index.js
++++ b/packages/bruno-app/src/components/RequestPane/WsQueryUrl/index.js
+@@ -6,6 +6,7 @@ import { requestUrlChanged } from 'providers/ReduxStore/slices/collections';
+ import { wsConnectOnly, saveRequest } from 'providers/ReduxStore/slices/collections/actions';
+ import { useTheme } from 'providers/Theme';
+ import React, { useEffect, useState, useMemo, useRef } from 'react';
++import EnvironmentSelector from 'components/Environments/EnvironmentSelector';
+ import toast from 'react-hot-toast';
+ import { useDispatch } from 'react-redux';
+ import { isMacOS } from 'utils/common/platform';
+@@ -123,6 +124,9 @@ const WsQueryUrl = ({ item, collection, handleRun }) => {
    return (
--    <StyledWrapper className="ml-2">
-+    <StyledWrapper className={attached ? 'attached' : 'ml-2'}>
-       <Button
-         size="sm"
-         disabled={disabled}
--        variant={isLoading ? 'outline' : 'filled'}
-+        variant={attached ? 'ghost' : isLoading ? 'outline' : 'filled'}
-         color="primary"
-         data-testid={testId}
-         data-action={isLoading ? 'cancel' : 'send'}
-@@ -16,6 +19,13 @@ const SendButton = ({ isLoading = false, disabled = false, onSend, onCancel, tes
-       >
-         {isLoading ? 'Cancel' : 'Send'}
-       </Button>
-+      {menuItems && (
-+        <MenuDropdown items={menuItems} placement="bottom-end" data-testid="send-menu">
-+          <div className="send-menu-trigger" role="button" aria-label="More send actions">
-+            <IconChevronDown size={14} strokeWidth={2} />
-+          </div>
-+        </MenuDropdown>
-+      )}
-     </StyledWrapper>
-   );
- };
+     <StyledWrapper>
+       <div className="flex items-center h-full">
++        <div className="mr-2 flex items-center h-full">
++          <EnvironmentSelector collection={collection} />
++        </div>
+         <div className="flex items-center input-container flex-1 min-w-0 h-full relative">
+           <div className="flex items-center justify-center px-[10px]">
+             <span className="text-xs font-medium method-ws">WS</span>
+diff --git a/packages/bruno-app/src/components/RequestPane/WsQueryUrl/index.spec.js b/packages/bruno-app/src/components/RequestPane/WsQueryUrl/index.spec.js
+index 02273847e..43211dbd0 100644
+--- a/packages/bruno-app/src/components/RequestPane/WsQueryUrl/index.spec.js
++++ b/packages/bruno-app/src/components/RequestPane/WsQueryUrl/index.spec.js
+@@ -26,6 +26,8 @@ jest.mock('providers/ReduxStore/slices/collections', () => ({
+   requestUrlChanged: (payload) => ({ type: 'requestUrlChanged', payload })
+ }));
+ 
++jest.mock('components/Environments/EnvironmentSelector', () => () => null);
++
+ jest.mock('components/SingleLineEditor/index', () => {
+   return function MockEditor({ value, onChange }) {
+     return (
+diff --git a/packages/bruno-app/src/components/RequestTabs/CollectionHeader/index.js b/packages/bruno-app/src/components/RequestTabs/CollectionHeader/index.js
+index c542e624e..7b2c99e59 100644
+--- a/packages/bruno-app/src/components/RequestTabs/CollectionHeader/index.js
++++ b/packages/bruno-app/src/components/RequestTabs/CollectionHeader/index.js
+@@ -40,7 +40,6 @@ import Dropdown from 'components/Dropdown';
+ import MenuDropdown from 'ui/MenuDropdown';
+ import CloseWorkspace from 'components/Sidebar/CloseWorkspace';
+ import CreateWorkspace from 'components/WorkspaceSidebar/CreateWorkspace';
+-import EnvironmentSelector from 'components/Environments/EnvironmentSelector';
+ import ToolHint from 'components/ToolHint';
+ import JsSandboxMode from 'components/SecuritySettings/JsSandboxMode';
+ import ActionIcon from 'ui/ActionIcon';
+@@ -806,10 +805,6 @@ const CollectionHeader = ({ collection, isScratchCollection }) => {
+                   <IconDots size={16} strokeWidth={1.5} />
+                 </ActionIcon>
+               </MenuDropdown>
+-              {/* Environment Selector - always visible */}
+-              <span>
+-                <EnvironmentSelector collection={collection} />
+-              </span>
+             </>
+           )}
+         </div>
 diff --git a/packages/bruno-app/src/components/RequestTabs/RequestTab/index.js b/packages/bruno-app/src/components/RequestTabs/RequestTab/index.js
 index 666a3fb38..6289958de 100644
 --- a/packages/bruno-app/src/components/RequestTabs/RequestTab/index.js
