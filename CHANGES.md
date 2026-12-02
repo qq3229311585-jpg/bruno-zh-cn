@@ -58,6 +58,43 @@
 - 重做方法：整目录复制 `Typewriter/`，再按上面三处接入 `index.js`。
 - 验证：发一条长回复，字匀速出现、无整块闪动、往上滚动不被拽回、点“停止”立即结束。
 
+### zh-005 状态码按百位着色并做成胶囊（已完成）
+- 目的：官方 `StatusCode` 里 `classnames` 对象键名重复，只有 5xx 有颜色，3xx/4xx 全是灰字。
+- 文件：`ResponsePane/StatusCode/index.js`、`StyledWrapper.js`（按百位取 `theme.status.{info,success,warning,danger}`，2xx 绿、1xx/3xx 蓝、4xx 橙、5xx 红，胶囊底色）。
+- 重做方法：官方若已修复就不用做；否则按“百位数→状态色”重写这两个文件。gRPC/WS 的状态码组件有同类写法，本次未改。
+
+### zh-006 请求方法颜色不撞色（已完成）
+- 目的：亮色主题 POST 与 PATCH 同为紫色；暗色主题 PUT 与 PATCH 同为橙色；两个 vscode 主题 PUT 与 PATCH 同色。
+- 文件：`themes/light/light.js`、`themes/dark/dark.js`、`themes/light/vscode.js`、`themes/dark/vscode.js` 的 `request.methods`；`draftColor` 在 light/dark 改为正文色。
+- 取值：GET 绿、POST 蓝、PUT 橙、PATCH 紫、DELETE 红、OPTIONS 青绿、HEAD 粉。单色/调色板类主题本来无冲突，未动。
+
+### zh-007 侧栏方法列定宽（已完成）
+- 文件：`CollectionItem/RequestMethod/index.js`（不再截成 3 个字母）、`RequestMethod/StyledWrapper.js`（宽 54px 右对齐）、`CollectionItemRow/index.jsx`（没有折叠箭头的行补一个同宽空位）；`tests/mounting/tree-construction.spec.ts` 期望从 `DEL` 改为 `DELETE`。
+
+### zh-008 请求区子标签分组（已完成）
+- 文件：`ui/ResponsiveTabs/index.js`（新增 `children` 分组标签与 `overflowOnly` 属性）、`RequestPane/HttpRequestPane/index.js`（Params/Body/Headers/Auth 常驻；Vars/Script/Assert/Tests 进“脚本与测试”下拉；Docs/App/Settings 固定进“更多”）、`i18n-zh/dict.js`。
+- 注意：原有 e2e 用例点 `responsive-tab-script` 等会失败，需要改成先点分组再选。
+
+### zh-009 Body 类型分段按钮（已完成）
+- 文件：`RequestPane/RequestBody/RequestBodyMode/index.js`、`StyledWrapper.js`（无/JSON/表单/文件并排，其余进“更多”）；`HttpRequestPane/index.js` 增加 `BodyPanel`，把它放在 Body 面板顶部。
+
+### zh-010 / zh-012 / zh-013 地址栏与发送（已完成）
+- 环境选择器放进 URL 栏（`QueryUrl/index.js`，集合头部那份仍保留）；生成代码、保存两个无字图标去掉，保存状态改灰色文字“已保存 / 未保存 · Cmd + S”。
+- `SendButton` 新增 `menuItems`（右侧小箭头，目前只有“生成代码”）与 `attached`（嵌进地址栏描边、浅橙底）；设计方案由 Opus 给出。
+- 文件：`RequestPane/QueryUrl/index.js`、`StyledWrapper.js`，`RequestPane/SendButton/index.js`、`StyledWrapper.js`。
+
+### zh-011 响应摘要条与空状态（已完成）
+- 文件：`ResponsePane/index.js`（状态码/耗时/大小/格式/操作移到标签上方单独一行，不再依赖 `RIGHT_CONTENT_EXPANDED_WIDTH`）、`ResponsePane/StyledWrapper.js`、`ResponsePane/Placeholder/`（大图标和三行快捷键改为一行提示）。
+- 注意：`tests/shortcuts/helpers.ts` 里对占位区三行快捷键的断言会失败。
+
+### 合并的未合并 PR（官方仓库仍开着，官方合并后可丢掉对应提交）
+基于 v4.4.0 用 `git apply --3way` 套 PR 的 diff，冲突手工处理，每个 PR 一个提交：
+- #6279 提示变量记住上次填写值：`Modal/index.js` 页脚冲突，把“记住”开关放进现有 `footerLeft` 区。
+- #7508 加载 `.bru` 时把 `params:query` 同步进 URL：`bruno-common/src/utils/index.ts`、`url/index.spec.ts`、`slices/collections/index.js` 的导入冲突并存；改了 `bruno-common`，合完要 `npm run build:bruno-common`。
+- #7945 标签右键“复制为标签”：`RequestTab/index.js` 导入与依赖数组冲突；PR 用到的 `generateUniqueName` 在 4.4.0 不存在，改为在 `cloneItemAsTransient` 里本地生成“xxx copy N”，并补导入 `flattenItems`。
+- #8346 运行文件夹时勾选与排序：无冲突。
+- 未合并：#5004（每个环境一份 .env）、#8727（跨集合标签），原因是冲突大且暂时用不上。
+
 ## 升级到新版本的流程
 
 1. 在官方仓库选定新版本标签，克隆（浅克隆即可）。

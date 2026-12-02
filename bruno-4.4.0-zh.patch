@@ -1,5 +1,5 @@
 diff --git a/packages/bruno-app/package.json b/packages/bruno-app/package.json
-index 9b1c324..0c6e0d9 100644
+index 9b1c3240c..0c6e0d940 100644
 --- a/packages/bruno-app/package.json
 +++ b/packages/bruno-app/package.json
 @@ -1,6 +1,6 @@
@@ -11,7 +11,7 @@ index 9b1c324..0c6e0d9 100644
    "private": true,
    "scripts": {
 diff --git a/packages/bruno-app/src/components/AiChatSidebar/StyledWrapper.js b/packages/bruno-app/src/components/AiChatSidebar/StyledWrapper.js
-index 3c72e61..d9c22cb 100644
+index 3c72e61ed..d9c22cbc3 100644
 --- a/packages/bruno-app/src/components/AiChatSidebar/StyledWrapper.js
 +++ b/packages/bruno-app/src/components/AiChatSidebar/StyledWrapper.js
 @@ -266,16 +266,10 @@ const StyledWrapper = styled.div`
@@ -135,7 +135,7 @@ index 3c72e61..d9c22cb 100644
      to { opacity: 1; transform: translateY(0); }
 diff --git a/packages/bruno-app/src/components/AiChatSidebar/Typewriter/appendOnly.js b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/appendOnly.js
 new file mode 100644
-index 0000000..9b42d58
+index 000000000..9b42d5887
 --- /dev/null
 +++ b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/appendOnly.js
 @@ -0,0 +1,196 @@
@@ -337,7 +337,7 @@ index 0000000..9b42d58
 +};
 diff --git a/packages/bruno-app/src/components/AiChatSidebar/Typewriter/appendOnly.spec.js b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/appendOnly.spec.js
 new file mode 100644
-index 0000000..7c84e27
+index 000000000..7c84e27f4
 --- /dev/null
 +++ b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/appendOnly.spec.js
 @@ -0,0 +1,106 @@
@@ -449,7 +449,7 @@ index 0000000..7c84e27
 +});
 diff --git a/packages/bruno-app/src/components/AiChatSidebar/Typewriter/index.js b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/index.js
 new file mode 100644
-index 0000000..7caeaba
+index 000000000..7caeaba33
 --- /dev/null
 +++ b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/index.js
 @@ -0,0 +1,70 @@
@@ -525,7 +525,7 @@ index 0000000..7caeaba
 +MarkdownHtml.displayName = 'MarkdownHtml';
 diff --git a/packages/bruno-app/src/components/AiChatSidebar/Typewriter/pacing.js b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/pacing.js
 new file mode 100644
-index 0000000..ff36f45
+index 000000000..ff36f45d8
 --- /dev/null
 +++ b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/pacing.js
 @@ -0,0 +1,43 @@
@@ -574,7 +574,7 @@ index 0000000..ff36f45
 +};
 diff --git a/packages/bruno-app/src/components/AiChatSidebar/Typewriter/pacing.spec.js b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/pacing.spec.js
 new file mode 100644
-index 0000000..d53fde5
+index 000000000..d53fde565
 --- /dev/null
 +++ b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/pacing.spec.js
 @@ -0,0 +1,41 @@
@@ -621,7 +621,7 @@ index 0000000..d53fde5
 +});
 diff --git a/packages/bruno-app/src/components/AiChatSidebar/Typewriter/useTypewriter.js b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/useTypewriter.js
 new file mode 100644
-index 0000000..0a1aca2
+index 000000000..0a1aca213
 --- /dev/null
 +++ b/packages/bruno-app/src/components/AiChatSidebar/Typewriter/useTypewriter.js
 @@ -0,0 +1,162 @@
@@ -788,7 +788,7 @@ index 0000000..0a1aca2
 +  return { shown, typing };
 +};
 diff --git a/packages/bruno-app/src/components/AiChatSidebar/index.js b/packages/bruno-app/src/components/AiChatSidebar/index.js
-index e012048..f5892f7 100644
+index e0120488c..f5892f710 100644
 --- a/packages/bruno-app/src/components/AiChatSidebar/index.js
 +++ b/packages/bruno-app/src/components/AiChatSidebar/index.js
 @@ -57,6 +57,7 @@ import DiffView from './DiffView';
@@ -1076,22 +1076,1308 @@ index e012048..f5892f7 100644
                    <Button
                      variant="filled"
                      color="danger"
+diff --git a/packages/bruno-app/src/components/Modal/index.js b/packages/bruno-app/src/components/Modal/index.js
+index 232a424ce..731264fbd 100644
+--- a/packages/bruno-app/src/components/Modal/index.js
++++ b/packages/bruno-app/src/components/Modal/index.js
+@@ -28,6 +28,9 @@ const ModalContent = ({ children, noPadding }) => (
+ );
+ 
+ const ModalFooter = ({
++  hidePromptToggle,
++  savePromptValues,
++  setSavePromptValues,
+   confirmText,
+   cancelText,
+   handleSubmit,
+@@ -49,7 +52,15 @@ const ModalFooter = ({
+ 
+   return (
+     <div className={`flex justify-between items-center p-4 bruno-modal-footer ${className}`}>
+-      <div>{footerLeft}</div>
++      <div className="flex items-center">
++        {!hidePromptToggle && (
++          <span className="mr-4 content-center">
++            <input id="promptToggle" name="promptToggle" type="checkbox" checked={savePromptValues} onChange={() => setSavePromptValues((prev) => !prev)} className="align-middle" />
++            <label className="ml-2 select-none" htmlFor="promptToggle">Remember prompt value</label>
++          </span>
++        )}
++        {footerLeft}
++      </div>
+       <div className="flex justify-end">
+         <span className={hideCancel ? 'hidden' : 'mr-2'}>
+           <Button
+@@ -82,6 +93,9 @@ const ModalFooter = ({
+ const Modal = ({
+   size,
+   title,
++  hidePromptToggle = true,
++  savePromptValues = false,
++  setSavePromptValues = () => {},
+   customHeader,
+   confirmText,
+   cancelText,
+@@ -168,6 +182,9 @@ const Modal = ({
+         />
+         <ModalContent noPadding={noPadding}>{children}</ModalContent>
+         <ModalFooter
++          hidePromptToggle={hidePromptToggle}
++          savePromptValues={savePromptValues}
++          setSavePromptValues={setSavePromptValues}
+           confirmText={confirmText}
+           cancelText={cancelText}
+           handleCancel={() => closeModal({ type: 'button' })}
+diff --git a/packages/bruno-app/src/components/RequestPane/HttpRequestPane/index.js b/packages/bruno-app/src/components/RequestPane/HttpRequestPane/index.js
+index 10586ef1e..9667f9aa6 100644
+--- a/packages/bruno-app/src/components/RequestPane/HttpRequestPane/index.js
++++ b/packages/bruno-app/src/components/RequestPane/HttpRequestPane/index.js
+@@ -36,9 +36,24 @@ const TAB_CONFIG = [
+   { key: 'settings', label: 'Settings' }
+ ];
+ 
++// 常用四个常驻；Vars、Script、Assert、Tests 收进“脚本与测试”下拉；其余固定收进“更多”。
++const PRIMARY_TAB_KEYS = ['params', 'body', 'headers', 'auth'];
++const SCRIPT_GROUP_KEYS = ['vars', 'script', 'assert', 'tests'];
++const SECONDARY_TAB_KEYS = ['docs', 'app', 'settings'];
++const SCRIPT_GROUP_TAB_KEY = 'scripts-group';
++
++const BodyPanel = ({ item, collection }) => (
++  <div className="flex flex-col w-full">
++    <div className="mb-2">
++      <RequestBodyMode item={item} collection={collection} />
++    </div>
++    <RequestBody item={item} collection={collection} />
++  </div>
++);
++
+ const TAB_PANELS = {
+   params: QueryParams,
+-  body: RequestBody,
++  body: BodyPanel,
+   headers: RequestHeaders,
+   auth: Auth,
+   vars: Vars,
+@@ -119,12 +134,25 @@ const HttpRequestPane = ({ item, collection }) => {
+     };
+   }, [activeCounts, body.mode, hasAuth, script, item.preRequestScriptErrorMessage, item.postResponseScriptErrorMessage, item.testScriptErrorMessage, tests, docs, app, tags]);
+ 
+-  const allTabs = useMemo(
+-    () => TAB_CONFIG
+-      .filter(({ key }) => key !== 'app' || appTabEnabled)
+-      .map(({ key, label }) => ({ key, label, indicator: indicators[key] })),
+-    [indicators, appTabEnabled]
+-  );
++  const allTabs = useMemo(() => {
++    const byKey = Object.fromEntries(
++      TAB_CONFIG
++        .filter(({ key }) => key !== 'app' || appTabEnabled)
++        .map(({ key, label }) => [key, { key, label, indicator: indicators[key] }])
++    );
++    const scriptChildren = SCRIPT_GROUP_KEYS.map((key) => byKey[key]);
++    const group = {
++      key: SCRIPT_GROUP_TAB_KEY,
++      label: 'Scripts & Tests',
++      indicator: scriptChildren.some((child) => child.indicator) ? <StatusDot /> : null,
++      children: scriptChildren
++    };
++    return [
++      ...PRIMARY_TAB_KEYS.map((key) => byKey[key]),
++      group,
++      ...SECONDARY_TAB_KEYS.filter((key) => byKey[key]).map((key) => ({ ...byKey[key], overflowOnly: true }))
++    ];
++  }, [indicators, appTabEnabled]);
+ 
+   const tabPanel = useMemo(() => {
+     const Component = TAB_PANELS[effectiveTab];
+@@ -137,13 +165,6 @@ const HttpRequestPane = ({ item, collection }) => {
+ 
+   let rightContent = null;
+   switch (requestPaneTab) {
+-    case 'body':
+-      rightContent = (
+-        <div ref={rightContentRef}>
+-          <RequestBodyMode item={item} collection={collection} />
+-        </div>
+-      );
+-      break;
+     case 'docs':
+       rightContent = (
+         <div ref={rightContentRef} className="flex items-center gap-2">
+diff --git a/packages/bruno-app/src/components/RequestPane/PromptVariables/PromptVariablesModal/index.js b/packages/bruno-app/src/components/RequestPane/PromptVariables/PromptVariablesModal/index.js
+index 486ab8d4a..34794b575 100644
+--- a/packages/bruno-app/src/components/RequestPane/PromptVariables/PromptVariablesModal/index.js
++++ b/packages/bruno-app/src/components/RequestPane/PromptVariables/PromptVariablesModal/index.js
+@@ -4,8 +4,10 @@ import Modal from 'components/Modal';
+ import StyledWrapper from './StyledWrapper';
+ import { IconAlertTriangle } from '@tabler/icons';
+ 
+-export default function PromptVariablesModal({ title = 'Input Required', prompts, onSubmit, onCancel }) {
+-  const [values, setValues] = useState({});
++export default function PromptVariablesModal({ title = 'Input Required', prompts, promptValues, savePromptValues, setSavePromptValues, onSubmit, onCancel }) {
++  const [values, setValues] = useState(() => {
++    return savePromptValues ? promptValues : {};
++  });
+ 
+   const handleChange = (prompt, value) => {
+     setValues((prev) => ({ ...prev, [prompt]: value }));
+@@ -20,13 +22,16 @@ export default function PromptVariablesModal({ title = 'Input Required', prompts
+       <Modal
+         size="lg"
+         title={title}
++        hidePromptToggle={false}
++        savePromptValues={savePromptValues}
++        setSavePromptValues={setSavePromptValues}
+         confirmText="Continue"
+         cancelText="Cancel"
+         handleConfirm={() => onSubmit(values)}
+         handleCancel={onCancel}
+       >
+         <StyledWrapper data-testid="prompt-variables-modal-content">
+-          <div className="space-y-5 mt-2">
++          <div className="space-y-5 mt-2 mb-2">
+             {prompts.map((prompt, index) => (
+               <div key={prompt} data-testid="prompt-variable-input-container">
+                 <label htmlFor={`prompt-${index}`} className="block font-medium">
+diff --git a/packages/bruno-app/src/components/RequestPane/QueryUrl/StyledWrapper.js b/packages/bruno-app/src/components/RequestPane/QueryUrl/StyledWrapper.js
+index 34850dd77..106a1c0e0 100644
+--- a/packages/bruno-app/src/components/RequestPane/QueryUrl/StyledWrapper.js
++++ b/packages/bruno-app/src/components/RequestPane/QueryUrl/StyledWrapper.js
+@@ -4,12 +4,35 @@ const Wrapper = styled.div`
+   height: 2.1rem;
+ 
+   .url-input-group {
+-    border: ${(props) => props.theme.requestTabPanel.url.border};
+-    border-radius: ${(props) => props.theme.border.radius.base};
+     flex: 1;
+     min-width: 0;
++    border: ${(props) => props.theme.requestTabPanel.url.border};
++    border-radius: ${(props) => props.theme.border.radius.base};
++    background: ${(props) => props.theme.requestTabPanel.url.bg};
++    overflow: hidden;
++    transition: border-color 0.15s ease;
++  }
++
++  .url-input-group:focus-within {
++    border-color: ${(props) => props.theme.input.focusBorder};
+   }
+ 
++  .save-status {
++    font-size: ${(props) => props.theme.font.size.xs};
++    white-space: nowrap;
++    color: ${(props) => props.theme.colors.text.subtext0};
++    user-select: none;
++  }
++
++  .save-status.unsaved {
++    color: ${(props) => props.theme.colors.text.subtext1};
++    cursor: pointer;
++  }
++
++  .save-status.unsaved:hover {
++    text-decoration: underline;
++    text-underline-offset: 2px;
++  }
+ `;
+ 
+ export default Wrapper;
+diff --git a/packages/bruno-app/src/components/RequestPane/QueryUrl/index.js b/packages/bruno-app/src/components/RequestPane/QueryUrl/index.js
+index fe4ea8d35..8709f08c7 100644
+--- a/packages/bruno-app/src/components/RequestPane/QueryUrl/index.js
++++ b/packages/bruno-app/src/components/RequestPane/QueryUrl/index.js
+@@ -18,7 +18,7 @@ import { saveRequest, cancelRequest } from 'providers/ReduxStore/slices/collecti
+ import { getRequestFromCurlCommand } from 'utils/curl';
+ import HttpMethodSelector from './HttpMethodSelector';
+ import { useTheme } from 'providers/Theme';
+-import { IconDeviceFloppy, IconCode } from '@tabler/icons';
++import EnvironmentSelector from 'components/Environments/EnvironmentSelector';
+ import SingleLineEditor from 'components/SingleLineEditor';
+ import SendButton from 'components/RequestPane/SendButton';
+ import { isMacOS } from 'utils/common/platform';
+@@ -29,7 +29,7 @@ import ToolHint from 'components/ToolHint';
+ import toast from 'react-hot-toast';
+ 
+ const QueryUrl = ({ item, collection, handleRun }) => {
+-  const { theme, storedTheme } = useTheme();
++  const { storedTheme } = useTheme();
+   const dispatch = useDispatch();
+   const method = item.draft ? get(item, 'draft.request.method') : get(item, 'request.method');
+   const url = item.draft ? get(item, 'draft.request.url', '') : get(item, 'request.url', '');
+@@ -394,8 +394,14 @@ const QueryUrl = ({ item, collection, handleRun }) => {
+     e.stopPropagation();
+     dispatch(cancelRequest(item.cancelTokenUid, item, collection));
+   };
++  const sendMenuItems = [
++    { id: 'generate-code', label: 'Generate Code', onClick: handleGenerateCode }
++  ];
+   return (
+     <StyledWrapper className="flex items-center w-full">
++      <div className="mr-2 flex items-center h-full">
++        <EnvironmentSelector collection={collection} />
++      </div>
+       <div className="flex items-center h-full url-input-group">
+         <div className="flex items-center h-full min-w-fit">
+           <HttpMethodSelector method={method} onMethodSelect={onMethodSelect} />
+@@ -420,20 +426,9 @@ const QueryUrl = ({ item, collection, handleRun }) => {
+             showNewlineArrow={true}
+           />
+           <div className="flex items-center h-full mx-2 gap-3" id="request-actions">
+-            <ToolHint text="Generate Code" toolhintId="http-generate-code" place="top" positionStrategy="fixed">
+-              <div
+-                className="flex items-center"
+-                data-testid="generate-code-button"
+-                onClick={(e) => {
+-                  handleGenerateCode(e);
+-                }}
+-              >
+-                <IconCode color={theme.requestTabs.icon.color} strokeWidth={1.5} size={20} className="cursor-pointer" />
+-              </div>
+-            </ToolHint>
+-            <ToolHint text={`Save (${saveShortcut})`} toolhintId="http-save-request" place="top" positionStrategy="fixed">
++            <ToolHint text={hasChanges ? `Save (${saveShortcut})` : 'All changes saved'} toolhintId="http-save-request" place="top" positionStrategy="fixed">
+               <div
+-                className="flex items-center"
++                className={`save-status ${hasChanges ? 'unsaved' : 'saved'}`}
+                 data-testid="save-request-button"
+                 onClick={(e) => {
+                   e.stopPropagation();
+@@ -441,23 +436,20 @@ const QueryUrl = ({ item, collection, handleRun }) => {
+                   onSave();
+                 }}
+               >
+-                <IconDeviceFloppy
+-                  color={hasChanges ? theme.draftColor : theme.requestTabs.icon.color}
+-                  strokeWidth={1.5}
+-                  size={20}
+-                  className={`${hasChanges ? 'cursor-pointer' : 'cursor-default'}`}
+-                />
++                {hasChanges ? <><span>Unsaved</span> · {saveShortcut}</> : <span>Saved</span>}
+               </div>
+             </ToolHint>
+           </div>
+         </div>
++        <SendButton
++          isLoading={isLoading || item.response?.stream?.running}
++          onSend={handleRun}
++          onCancel={handleCancelRequest}
++          testId="send-arrow-icon"
++          menuItems={sendMenuItems}
++          attached
++        />
+       </div>
+-      <SendButton
+-        isLoading={isLoading || item.response?.stream?.running}
+-        onSend={handleRun}
+-        onCancel={handleCancelRequest}
+-        testId="send-arrow-icon"
+-      />
+       {generateCodeItemModalOpen && (
+         <GenerateCodeItem
+           collectionUid={collection.uid}
+diff --git a/packages/bruno-app/src/components/RequestPane/RequestBody/RequestBodyMode/StyledWrapper.js b/packages/bruno-app/src/components/RequestPane/RequestBody/RequestBodyMode/StyledWrapper.js
+index 1b1225f07..69ae76d6d 100644
+--- a/packages/bruno-app/src/components/RequestPane/RequestBody/RequestBodyMode/StyledWrapper.js
++++ b/packages/bruno-app/src/components/RequestPane/RequestBody/RequestBodyMode/StyledWrapper.js
+@@ -1,16 +1,39 @@
+ import styled from 'styled-components';
+ 
+ const Wrapper = styled.div`
++  display: flex;
++  align-items: center;
+   font-size: ${(props) => props.theme.font.size.base};
+   white-space: nowrap;
+ 
+-  .body-mode-selector {
++  .segmented {
++    display: inline-flex;
++    padding: 2px;
++    gap: 2px;
++    border-radius: 6px;
++    background: ${(props) => props.theme.sidebar.bg};
++    border: 1px solid ${(props) => props.theme.border.border1};
++  }
++
++  .segment {
++    display: inline-flex;
++    align-items: center;
++    padding: 2px 10px;
++    border-radius: 4px;
++    border: none;
+     background: transparent;
+-    border-radius: 3px;
++    color: ${(props) => props.theme.text};
++    cursor: pointer;
++  }
++
++  .segment:hover {
++    background: ${(props) => props.theme.dropdown.hoverBg};
++  }
+ 
+-    .selected-body-mode {
+-      color: ${(props) => props.theme.primary.text};
+-    }
++  .segment.active {
++    background: ${(props) => props.theme.bg};
++    color: ${(props) => props.theme.primary.text};
++    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.15);
+   }
+ 
+   .caret {
+diff --git a/packages/bruno-app/src/components/RequestPane/RequestBody/RequestBodyMode/index.js b/packages/bruno-app/src/components/RequestPane/RequestBody/RequestBodyMode/index.js
+index e48099d27..a5f16bfba 100644
+--- a/packages/bruno-app/src/components/RequestPane/RequestBody/RequestBodyMode/index.js
++++ b/packages/bruno-app/src/components/RequestPane/RequestBody/RequestBodyMode/index.js
+@@ -1,5 +1,6 @@
+ import React, { useMemo, useCallback } from 'react';
+ import get from 'lodash/get';
++import classnames from 'classnames';
+ import {
+   IconCaretDown,
+   IconForms,
+@@ -48,6 +49,14 @@ const DEFAULT_MODES = [
+   }
+ ];
+ 
++// 常用的几种直接并排可点，其余在“更多”里。
++const QUICK_MODES = [
++  { id: 'none', label: 'None' },
++  { id: 'json', label: 'JSON' },
++  { id: 'formUrlEncoded', label: 'Form' },
++  { id: 'file', label: 'File' }
++];
++
+ const RequestBodyMode = ({ item, collection }) => {
+   const dispatch = useDispatch();
+   const body = item.draft ? get(item, 'draft.request.body') : get(item, 'request.body');
+@@ -109,24 +118,40 @@ const RequestBodyMode = ({ item, collection }) => {
+     }));
+   }, [onModeChange]);
+ 
++  const quickModes = QUICK_MODES.map((mode) => (
++    <button
++      key={mode.id}
++      type="button"
++      className={classnames('segment', { active: bodyMode === mode.id })}
++      aria-pressed={bodyMode === mode.id}
++      data-testid={`request-body-mode-${mode.id}`}
++      onClick={() => onModeChange(mode.id)}
++    >
++      {mode.label}
++    </button>
++  ));
++  const moreIsActive = !QUICK_MODES.some((mode) => mode.id === bodyMode);
++
+   return (
+     <StyledWrapper>
+-      <div className="inline-flex items-center cursor-pointer body-mode-selector" data-testid="request-body-mode-selector">
++      <div className="segmented" data-testid="request-body-mode-selector" role="group">
++        {quickModes}
+         <MenuDropdown
+           items={menuItems}
+-          placement="bottom-end"
++          placement="bottom-start"
+           selectedItemId={bodyMode}
+           showGroupDividers={false}
+           groupStyle="select"
+           data-testid="request-body-mode-label"
+         >
+-          <div className="flex items-center justify-center pl-3 py-1 select-none selected-body-mode">
+-            {humanizeRequestBodyMode(bodyMode)} <IconCaretDown className="caret ml-1" size={14} strokeWidth={2} />
+-          </div>
++          <button type="button" className={classnames('segment', { active: moreIsActive })}>
++            {moreIsActive ? humanizeRequestBodyMode(bodyMode) : 'More'}
++            <IconCaretDown className="caret ml-1" size={14} strokeWidth={2} />
++          </button>
+         </MenuDropdown>
+       </div>
+       {(bodyMode === 'json' || bodyMode === 'xml') && (
+-        <button className="ml-2" onClick={onPrettify}>
++        <button className="ml-3 prettify" onClick={onPrettify}>
+           Prettify
+         </button>
+       )}
+diff --git a/packages/bruno-app/src/components/RequestPane/SendButton/StyledWrapper.js b/packages/bruno-app/src/components/RequestPane/SendButton/StyledWrapper.js
+index 5dbd067af..e8b58e39b 100644
+--- a/packages/bruno-app/src/components/RequestPane/SendButton/StyledWrapper.js
++++ b/packages/bruno-app/src/components/RequestPane/SendButton/StyledWrapper.js
+@@ -15,6 +15,50 @@ const StyledWrapper = styled.div`
+     width: 100%;
+     height: 100%;
+   }
++
++  .send-menu-trigger {
++    display: flex;
++    align-items: center;
++    justify-content: center;
++    height: 100%;
++    width: 22px;
++    margin-left: 1px;
++    border-radius: 0 ${(props) => props.theme.border.radius.base} ${(props) => props.theme.border.radius.base} 0;
++    background: ${(props) => props.theme.button2.color.primary.bg};
++    color: ${(props) => props.theme.button2.color.primary.text};
++    cursor: pointer;
++  }
++
++  .send-menu-trigger:hover {
++    filter: brightness(1.1);
++  }
++
++  /* 内嵌在地址栏描边里：浅橙底、橙字、灰色分隔线 */
++  &&.attached {
++    border-left: ${(props) => props.theme.requestTabPanel.url.border};
++    background: ${(props) => props.theme.button2.color.light.bg};
++  }
++
++  &&.attached button {
++    border: 0;
++    border-radius: 0;
++    font-weight: 500;
++    padding: 0 0.9rem;
++  }
++
++  &&.attached .send-menu-trigger {
++    margin-left: 0;
++    width: 24px;
++    border-radius: 0;
++    background: transparent;
++    color: ${(props) => props.theme.button2.color.light.text};
++    border-left: ${(props) => props.theme.requestTabPanel.url.border};
++  }
++
++  &&.attached .send-menu-trigger:hover {
++    filter: none;
++    background: ${(props) => props.theme.button2.color.light.bg};
++  }
+ `;
+ 
+ export default StyledWrapper;
+diff --git a/packages/bruno-app/src/components/RequestPane/SendButton/index.js b/packages/bruno-app/src/components/RequestPane/SendButton/index.js
+index f59b62ca8..5ed3123b6 100644
+--- a/packages/bruno-app/src/components/RequestPane/SendButton/index.js
++++ b/packages/bruno-app/src/components/RequestPane/SendButton/index.js
+@@ -1,14 +1,17 @@
+ import React from 'react';
++import { IconChevronDown } from '@tabler/icons';
+ import Button from 'ui/Button';
++import MenuDropdown from 'ui/MenuDropdown';
+ import StyledWrapper from './StyledWrapper';
+ 
+-const SendButton = ({ isLoading = false, disabled = false, onSend, onCancel, testId = 'send-request-btn' }) => {
++// menuItems 可选：给出时在“发送”右侧多一个小箭头，展开更多操作（如生成代码）。
++const SendButton = ({ isLoading = false, disabled = false, onSend, onCancel, menuItems = null, attached = false, testId = 'send-request-btn' }) => {
+   return (
+-    <StyledWrapper className="ml-2">
++    <StyledWrapper className={attached ? 'attached' : 'ml-2'}>
+       <Button
+         size="sm"
+         disabled={disabled}
+-        variant={isLoading ? 'outline' : 'filled'}
++        variant={attached ? 'ghost' : isLoading ? 'outline' : 'filled'}
+         color="primary"
+         data-testid={testId}
+         data-action={isLoading ? 'cancel' : 'send'}
+@@ -16,6 +19,13 @@ const SendButton = ({ isLoading = false, disabled = false, onSend, onCancel, tes
+       >
+         {isLoading ? 'Cancel' : 'Send'}
+       </Button>
++      {menuItems && (
++        <MenuDropdown items={menuItems} placement="bottom-end" data-testid="send-menu">
++          <div className="send-menu-trigger" role="button" aria-label="More send actions">
++            <IconChevronDown size={14} strokeWidth={2} />
++          </div>
++        </MenuDropdown>
++      )}
+     </StyledWrapper>
+   );
+ };
+diff --git a/packages/bruno-app/src/components/RequestTabs/RequestTab/index.js b/packages/bruno-app/src/components/RequestTabs/RequestTab/index.js
+index 666a3fb38..6289958de 100644
+--- a/packages/bruno-app/src/components/RequestTabs/RequestTab/index.js
++++ b/packages/bruno-app/src/components/RequestTabs/RequestTab/index.js
+@@ -1,7 +1,7 @@
+ import React, { useCallback, useState, useRef, Fragment, useMemo, useEffect } from 'react';
+ import get from 'lodash/get';
+ import { makeTabPermanent, syncTabUid } from 'providers/ReduxStore/slices/tabs';
+-import { saveRequest, saveFolderRoot, saveEnvironment, saveCollectionSettings, closeTabs, saveFile } from 'providers/ReduxStore/slices/collections/actions';
++import { saveRequest, saveFolderRoot, saveEnvironment, saveCollectionSettings, closeTabs, saveFile, cloneItemAsTransient } from 'providers/ReduxStore/slices/collections/actions';
+ import useKeybinding from 'hooks/useKeybinding';
+ import useKeybindingDisplayText from 'hooks/useKeybindingDisplayText';
+ import { deleteRequestDraft, deleteCollectionDraft, deleteFolderDraft, clearEnvironmentsDraft, addSaveTransientRequestModal } from 'providers/ReduxStore/slices/collections';
+@@ -9,7 +9,7 @@ import { clearGlobalEnvironmentDraft } from 'providers/ReduxStore/slices/global-
+ import { saveGlobalEnvironment } from 'providers/ReduxStore/slices/global-environments';
+ import { useTheme } from 'providers/Theme';
+ import { useDispatch, useSelector } from 'react-redux';
+-import { findItemInCollection, findItemInCollectionByPathname, hasRequestChanges, areItemsLoading, isItemTransientRequest } from 'utils/collections';
++import { findItemInCollection, findItemInCollectionByPathname, hasRequestChanges, areItemsLoading, isItemTransientRequest, isItemARequest } from 'utils/collections';
+ import { resolveNewRequestTarget } from './resolveNewRequestTarget';
+ import ConfirmRequestClose from './ConfirmRequestClose';
+ import ConfirmCollectionClose from './ConfirmCollectionClose';
+@@ -837,6 +837,17 @@ function RequestTabMenu({ menuDropdownRef, tabLabelRef, collectionRequestTabs, t
+     await handleCloseMultipleTabs(collectionRequestTabs);
+   }
+ 
++  const isRequestTab = currentTabItem && isItemARequest(currentTabItem);
++
++  const handleDuplicateAsTab = () => {
++    if (!currentTabItem?.uid || !collection?.uid) {
++      return;
++    }
++    dispatch(cloneItemAsTransient(currentTabItem.uid, collection.uid)).catch((err) => {
++      toast.error(err?.message || 'An error occurred while duplicating the request');
++    });
++  };
++
+   const menuItems = useMemo(() => [
+     {
+       id: 'new-request',
+@@ -850,6 +861,12 @@ function RequestTabMenu({ menuDropdownRef, tabLabelRef, collectionRequestTabs, t
+       label: 'Clone Request',
+       onClick: () => setShowCloneRequestModal(true)
+     },
++    {
++      id: 'duplicate-as-tab',
++      label: 'Duplicate as Tab',
++      onClick: handleDuplicateAsTab,
++      disabled: !isRequestTab
++    },
+     {
+       id: 'revert-changes',
+       label: 'Revert Changes',
+@@ -892,7 +909,7 @@ function RequestTabMenu({ menuDropdownRef, tabLabelRef, collectionRequestTabs, t
+       shortcut: getKeybindingDisplayText('closeAllTabs'),
+       onClick: handleCloseAllTabs
+     }
+-  ], [currentTabUid, currentTabItem, hasOtherTabs, hasLeftTabs, hasRightTabs, collection, collectionRequestTabs, tabIndex, isActive, showNewRequestShortcut, onNewRequest, dispatch, getKeybindingDisplayText]);
++  ], [currentTabUid, currentTabItem, isRequestTab, hasOtherTabs, hasLeftTabs, hasRightTabs, collection, collectionRequestTabs, tabIndex, isActive, showNewRequestShortcut, onNewRequest, dispatch, getKeybindingDisplayText]);
+ 
+   const menuDropdown = (
+     <MenuDropdown
+diff --git a/packages/bruno-app/src/components/ResponsePane/Placeholder/StyledWrapper.js b/packages/bruno-app/src/components/ResponsePane/Placeholder/StyledWrapper.js
+index 9b78e44f4..e617e384b 100644
+--- a/packages/bruno-app/src/components/ResponsePane/Placeholder/StyledWrapper.js
++++ b/packages/bruno-app/src/components/ResponsePane/Placeholder/StyledWrapper.js
+@@ -2,17 +2,18 @@ import styled from 'styled-components';
+ 
+ const StyledWrapper = styled.div`
+   display: flex;
+-  flex-direction: column;
+-  padding-top: 20%;
++  justify-content: center;
++  padding-top: 2rem;
+   width: 100%;
++  color: ${(props) => props.theme.text};
++  opacity: 0.7;
+ 
+-  .send-icon {
+-    color: ${(props) => props.theme.background.surface2};
+-  }
+-
+-  &.vertical-layout {
+-    padding: 1rem;
+-    justify-content: center;
++  kbd {
++    padding: 1px 6px;
++    border-radius: 4px;
++    border: 1px solid ${(props) => props.theme.border.border1};
++    font-family: inherit;
++    font-size: ${(props) => props.theme.font.size.sm};
+   }
+ `;
+ 
+diff --git a/packages/bruno-app/src/components/ResponsePane/Placeholder/index.js b/packages/bruno-app/src/components/ResponsePane/Placeholder/index.js
+index 1d9b19326..9c2def7ca 100644
+--- a/packages/bruno-app/src/components/ResponsePane/Placeholder/index.js
++++ b/packages/bruno-app/src/components/ResponsePane/Placeholder/index.js
+@@ -1,52 +1,17 @@
+-import React, { useMemo } from 'react';
+-import { IconSend } from '@tabler/icons';
++import React from 'react';
+ import { useSelector } from 'react-redux';
+ import StyledWrapper from './StyledWrapper';
+ import { getKeyBindingDisplayTextByOS, getKeyBindingDisplayOS } from 'providers/Hotkeys/keyMappings';
+ 
+-const KEY_BINDING_ACTIONS = [
+-  { label: 'Send Request', action: 'sendRequest' },
+-  { label: 'New Request', action: 'newRequest' },
+-  { label: 'Edit Environments', action: 'editEnvironment' }
+-];
+-
+ const Placeholder = () => {
+   const os = getKeyBindingDisplayOS();
+   const preferences = useSelector((state) => state.app.preferences);
+-  const isVerticalLayout = preferences?.layout?.responsePaneOrientation === 'vertical';
+-  const keyBindingActions = useMemo(() => {
+-    return KEY_BINDING_ACTIONS.map(({ label, action }) => ({
+-      label,
+-      action,
+-      shortcut: getKeyBindingDisplayTextByOS(action, preferences?.keyBindings, os)
+-    }));
+-  }, [preferences?.keyBindings, os]);
+-
+-  const iconSize = isVerticalLayout ? 80 : 150;
++  const sendShortcut = getKeyBindingDisplayTextByOS('sendRequest', preferences?.keyBindings, os);
+ 
+   return (
+-    <StyledWrapper
+-      className={`${isVerticalLayout ? 'vertical-layout' : ''}`}
+-      data-testid="response-pane-shortcut-placeholder"
+-    >
+-      <div className="send-icon flex justify-center" style={{ fontSize: isVerticalLayout ? 100 : 200 }}>
+-        <IconSend size={iconSize} strokeWidth={1} />
+-      </div>
+-      <div className={`flex ${isVerticalLayout ? 'mt-2' : 'mt-4'}`}>
+-        <div className="flex flex-1 flex-col items-end px-1">
+-          {keyBindingActions.map(({ label, action }) => (
+-            <div key={label} className="px-1 py-2" data-testid={`response-placeholder-shortcut-label-${action}`}>
+-              {label}
+-            </div>
+-          ))}
+-        </div>
+-        <div className="flex flex-1 flex-col px-1">
+-          {keyBindingActions.map(({ label, action, shortcut }) => (
+-            <div key={label} className="px-1 py-2" data-testid={`response-placeholder-shortcut-value-${action}`}>
+-              {shortcut}
+-            </div>
+-          ))}
+-        </div>
++    <StyledWrapper data-testid="response-pane-shortcut-placeholder">
++      <div className="placeholder-line" data-testid="response-placeholder-shortcut-value-sendRequest">
++        <span>Press</span> <kbd>{sendShortcut}</kbd> <span>to send, the response shows here</span>
+       </div>
+     </StyledWrapper>
+   );
+diff --git a/packages/bruno-app/src/components/ResponsePane/StatusCode/StyledWrapper.js b/packages/bruno-app/src/components/ResponsePane/StatusCode/StyledWrapper.js
+index c022683af..ed6a29cd7 100644
+--- a/packages/bruno-app/src/components/ResponsePane/StatusCode/StyledWrapper.js
++++ b/packages/bruno-app/src/components/ResponsePane/StatusCode/StyledWrapper.js
+@@ -1,16 +1,32 @@
+ import styled from 'styled-components';
+ 
+ const Wrapper = styled.div`
++  display: inline-flex;
++  align-items: center;
++  padding: 1px 8px;
++  border-radius: 999px;
+   font-size: ${(props) => props.theme.font.size.sm};
+   font-weight: 600;
+   white-space: nowrap;
+ 
+-  &.text-ok {
+-    color: ${(props) => props.theme.requestTabPanel.responseOk};
++  &.info {
++    color: ${(props) => props.theme.status.info.text};
++    background: ${(props) => props.theme.status.info.background};
+   }
+ 
+-  &.text-error {
+-    color: ${(props) => props.theme.requestTabPanel.responseError};
++  &.success {
++    color: ${(props) => props.theme.status.success.text};
++    background: ${(props) => props.theme.status.success.background};
++  }
++
++  &.warning {
++    color: ${(props) => props.theme.status.warning.text};
++    background: ${(props) => props.theme.status.warning.background};
++  }
++
++  &.danger {
++    color: ${(props) => props.theme.status.danger.text};
++    background: ${(props) => props.theme.status.danger.background};
+   }
+ `;
+ 
+diff --git a/packages/bruno-app/src/components/ResponsePane/StatusCode/index.js b/packages/bruno-app/src/components/ResponsePane/StatusCode/index.js
+index 5d2176ec9..6228e67b9 100644
+--- a/packages/bruno-app/src/components/ResponsePane/StatusCode/index.js
++++ b/packages/bruno-app/src/components/ResponsePane/StatusCode/index.js
+@@ -1,22 +1,15 @@
+ import React from 'react';
+-import classnames from 'classnames';
+ import statusCodePhraseMap from './get-status-code-phrase';
+ import StyledWrapper from './StyledWrapper';
+ 
+-// Todo: text-error class is not getting pulled in for 500 errors
++// 按百位数着色：2xx 绿、1xx 和 3xx 蓝、4xx 橙、5xx 红。
++const STATUS_FAMILY_CLASS = { 1: 'info', 2: 'success', 3: 'info', 4: 'warning', 5: 'danger' };
++
+ const StatusCode = ({ status, statusText, isStreaming }) => {
+-  const getTabClassname = (status) => {
+-    return classnames({
+-      'text-ok': status >= 100 && status < 200,
+-      'text-ok': status >= 200 && status < 300,
+-      'text-error': status >= 300 && status < 400,
+-      'text-error': status >= 400 && status < 500,
+-      'text-error': status >= 500 && status < 600
+-    });
+-  };
++  const familyClass = STATUS_FAMILY_CLASS[Math.floor(status / 100)] || '';
+ 
+   return (
+-    <StyledWrapper className={`response-status-code ${getTabClassname(status)}`} data-testid="response-status-code">
++    <StyledWrapper className={`response-status-code ${familyClass}`} data-testid="response-status-code">
+       {status} {statusText || statusCodePhraseMap[status]} {isStreaming ? ' - STREAMING' : null}
+     </StyledWrapper>
+   );
+diff --git a/packages/bruno-app/src/components/ResponsePane/StyledWrapper.js b/packages/bruno-app/src/components/ResponsePane/StyledWrapper.js
+index 9d2fe0451..5824af94c 100644
+--- a/packages/bruno-app/src/components/ResponsePane/StyledWrapper.js
++++ b/packages/bruno-app/src/components/ResponsePane/StyledWrapper.js
+@@ -71,6 +71,11 @@ const StyledWrapper = styled.div`
+     flex-grow: 1;
+   }
+ 
++  .response-summary-bar .response-pane-status {
++    order: -1;
++    margin-right: auto;
++  }
++
+   .response-pane-status {
+     min-width: 0;
+     flex-shrink: 1;
 diff --git a/packages/bruno-app/src/components/ResponsePane/index.js b/packages/bruno-app/src/components/ResponsePane/index.js
-index 24df524..12c5139 100644
+index 24df524fe..2c4f22dbc 100644
 --- a/packages/bruno-app/src/components/ResponsePane/index.js
 +++ b/packages/bruno-app/src/components/ResponsePane/index.js
-@@ -290,7 +290,7 @@ const ResponsePane = ({ item, collection }) => {
+@@ -28,9 +28,6 @@ import ResponsiveTabs from 'ui/ResponsiveTabs';
+ import { useSetAsVariable } from 'providers/SetAsVariable/context';
+ import useResponsePaneErrors from 'hooks/useResponsePaneErrors';
+ 
+-// Width threshold for expanded right-side action buttons
+-const RIGHT_CONTENT_EXPANDED_WIDTH = 135;
+-
+ const ResponsePane = ({ item, collection }) => {
+   const dispatch = useDispatch();
+   const tabs = useSelector((state) => state.tabs.tabs);
+@@ -241,7 +238,7 @@ const ResponsePane = ({ item, collection }) => {
+   ) : null;
+ 
+   const rightContent = !isLoading ? (
+-    <div ref={rightContentRef} className="flex justify-end items-center right-side-container gap-3">
++    <div ref={rightContentRef} className="flex items-center right-side-container expandable gap-3 w-full">
+       {errorsIcon}
+       {isResponseTabActive && item?.response && !(item.response?.stream ?? false) ? (
+         <>
+@@ -290,15 +287,13 @@ const ResponsePane = ({ item, collection }) => {
    ) : null;
  
    return (
 -    <StyledWrapper className="flex flex-col h-full relative">
 +    <StyledWrapper className="flex flex-col h-full relative response-pane">
++      {rightContent && <div className="px-4 pt-2 response-summary-bar">{rightContent}</div>}
        <div className="px-4">
          <ResponsiveTabs
            tabs={allTabs}
+           activeTab={focusedTab.responsePaneTab}
+           onTabSelect={selectTab}
+-          rightContent={rightContent}
+-          rightContentRef={rightContentRef}
+-          rightContentExpandedWidth={RIGHT_CONTENT_EXPANDED_WIDTH}
+         />
+       </div>
+       <section className="response-pane-content">
+diff --git a/packages/bruno-app/src/components/RunnerResults/RunConfigurationPanel/index.jsx b/packages/bruno-app/src/components/RunnerResults/RunConfigurationPanel/index.jsx
+index 8790f3c0b..185da8941 100644
+--- a/packages/bruno-app/src/components/RunnerResults/RunConfigurationPanel/index.jsx
++++ b/packages/bruno-app/src/components/RunnerResults/RunConfigurationPanel/index.jsx
+@@ -6,7 +6,7 @@ import { useDispatch } from 'react-redux';
+ import { updateRunnerConfiguration } from 'providers/ReduxStore/slices/collections/actions';
+ import StyledWrapper from './StyledWrapper';
+ import { isItemARequest, isItemAFolder } from 'utils/collections';
+-import { sortByNameThenSequence } from 'utils/common/index';
++import { sortByNameThenSequence } from 'utils/common';
+ import path from 'utils/common/path';
+ import { cloneDeep, get } from 'lodash';
+ import Button from 'ui/Button/index';
+@@ -152,7 +152,11 @@ const RequestItem = ({ item, index, moveItem, isSelected, onSelect, onDrop, isDi
+         <IconGripVertical size={16} strokeWidth={1.5} />
+       </div>
+ 
+-      <div className="checkbox-container" onClick={() => !isDisabled && onSelect(item)}>
++      <div
++        className="checkbox-container"
++        data-testid="runner-request-item-checkbox"
++        onClick={() => !isDisabled && onSelect(item)}
++      >
+         <div className="checkbox">
+           {isSelected && !isDisabled && <IconCheck className="checkbox-icon" size={12} strokeWidth={3} />}
+         </div>
+@@ -163,7 +167,7 @@ const RequestItem = ({ item, index, moveItem, isSelected, onSelect, onDrop, isDi
+       </div>
+ 
+       <div className="request-name">
+-        <span>{item.name}</span>
++        <span data-testid="runner-request-item-name">{item.name}</span>
+         {item.folderPath && (
+           <span className="folder-path">{item.folderPath}</span>
+         )}
+@@ -172,7 +176,7 @@ const RequestItem = ({ item, index, moveItem, isSelected, onSelect, onDrop, isDi
+   );
+ };
+ 
+-const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, tags }) => {
++const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, tags, persistConfiguration = true }) => {
+   const dispatch = useDispatch();
+   const [flattenedRequests, setFlattenedRequests] = useState([]);
+   const [originalRequests, setOriginalRequests] = useState([]);
+@@ -182,6 +186,14 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
+   // Track items that were auto-deselected due to tag filters, so we can re-select them when tags change back
+   const pendingReselectRef = useRef(new Set());
+ 
++  const persistRunnerConfiguration = useCallback((selectedRequestUids, requestItemsOrder) => {
++    if (!persistConfiguration) {
++      return;
++    }
++
++    dispatch(updateRunnerConfiguration(collection.uid, selectedRequestUids, requestItemsOrder));
++  }, [collection.uid, dispatch, persistConfiguration]);
++
+   const flattenRequests = useCallback((collection) => {
+     const result = [];
+ 
+@@ -293,9 +305,9 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
+         .map((r) => r.uid);
+       setSelectedItems(ordered);
+       const allRequestUidsOrder = flattenedRequests.map((item) => item.uid);
+-      dispatch(updateRunnerConfiguration(collection.uid, ordered, allRequestUidsOrder));
++      persistRunnerConfiguration(ordered, allRequestUidsOrder);
+     }
+-  }, [tags, flattenedRequests]);
++  }, [tags, flattenedRequests, selectedItems, setSelectedItems, persistRunnerConfiguration]);
+ 
+   const enabledRequests = flattenedRequests.filter((item) => !isRequestDisabled(item, tags));
+   const enabledCount = enabledRequests.length;
+@@ -327,11 +339,11 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
+       const allRequestUidsOrder = currentRequests.map((item) => item.uid);
+ 
+       setSelectedItems(newOrderedSelectedUids);
+-      dispatch(updateRunnerConfiguration(collection.uid, newOrderedSelectedUids, allRequestUidsOrder));
++      persistRunnerConfiguration(newOrderedSelectedUids, allRequestUidsOrder);
+ 
+       return currentRequests;
+     });
+-  }, [selectedItems, collection.uid, dispatch, setSelectedItems]);
++  }, [selectedItems, setSelectedItems, persistRunnerConfiguration]);
+ 
+   const handleRequestSelect = useCallback((item) => {
+     if (isRequestDisabled(item, tags)) return;
+@@ -342,7 +354,7 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
+         setSelectedItems(newSelectedUids);
+ 
+         const allRequestUidsOrder = flattenedRequests.map((item) => item.uid);
+-        dispatch(updateRunnerConfiguration(collection.uid, newSelectedUids, allRequestUidsOrder));
++        persistRunnerConfiguration(newSelectedUids, allRequestUidsOrder);
+       } else {
+         const newSelectedUids = [...selectedItems, item.uid];
+ 
+@@ -353,12 +365,12 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
+         setSelectedItems(orderedSelectedUids);
+ 
+         const allRequestUidsOrder = flattenedRequests.map((item) => item.uid);
+-        dispatch(updateRunnerConfiguration(collection.uid, orderedSelectedUids, allRequestUidsOrder));
++        persistRunnerConfiguration(orderedSelectedUids, allRequestUidsOrder);
+       }
+     } catch (error) {
+       console.error('Error selecting item:', error);
+     }
+-  }, [selectedItems, setSelectedItems, flattenedRequests, dispatch, collection.uid, tags]);
++  }, [selectedItems, setSelectedItems, flattenedRequests, persistRunnerConfiguration, tags]);
+ 
+   const handleSelectAll = useCallback(() => {
+     try {
+@@ -368,15 +380,15 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
+       if (selectedItems.length === enabledCount) {
+         pendingReselectRef.current.clear();
+         setSelectedItems([]);
+-        dispatch(updateRunnerConfiguration(collection.uid, [], allRequestUidsOrder));
++        persistRunnerConfiguration([], allRequestUidsOrder);
+       } else {
+         setSelectedItems(enabledUids);
+-        dispatch(updateRunnerConfiguration(collection.uid, enabledUids, allRequestUidsOrder));
++        persistRunnerConfiguration(enabledUids, allRequestUidsOrder);
+       }
+     } catch (error) {
+       console.error('Error selecting/deselecting all items:', error);
+     }
+-  }, [flattenedRequests, enabledRequests, enabledCount, selectedItems, setSelectedItems, dispatch, collection.uid]);
++  }, [flattenedRequests, enabledRequests, enabledCount, selectedItems, setSelectedItems, persistRunnerConfiguration]);
+ 
+   const handleReset = useCallback(() => {
+     try {
+@@ -388,11 +400,11 @@ const RunConfigurationPanel = ({ collection, selectedItems, setSelectedItems, ta
+         .map((item) => item.uid);
+       setSelectedItems(enabledUids);
+       const allUidsOrder = resetRequests.map((item) => item.uid);
+-      dispatch(updateRunnerConfiguration(collection.uid, enabledUids, allUidsOrder));
++      persistRunnerConfiguration(enabledUids, allUidsOrder);
+     } catch (error) {
+       console.error('Error resetting configuration:', error);
+     }
+-  }, [originalRequests, setSelectedItems, collection.uid, dispatch, tags]);
++  }, [originalRequests, setSelectedItems, tags, persistRunnerConfiguration]);
+ 
+   return (
+     <StyledWrapper data-testid="runner-config-panel">
+diff --git a/packages/bruno-app/src/components/RunnerResults/index.jsx b/packages/bruno-app/src/components/RunnerResults/index.jsx
+index 37dae73a8..acf40aebb 100644
+--- a/packages/bruno-app/src/components/RunnerResults/index.jsx
++++ b/packages/bruno-app/src/components/RunnerResults/index.jsx
+@@ -29,6 +29,14 @@ const getTestStatus = (results) => {
+   return failed.length ? 'fail' : 'pass';
+ };
+ 
++export const getSelectedRequestItemsForRunAgain = ({ runnerInfo, items, savedConfiguration }) => {
++  if (runnerInfo?.folderUid) {
++    return items.map((item) => item.uid);
++  }
++
++  return savedConfiguration?.selectedRequestItems || [];
++};
++
+ const allTestsPassed = (item) => {
+   return item.status !== 'error'
+     && item.testStatus === 'pass'
+@@ -199,10 +207,15 @@ export default function RunnerResults({ collection }) {
+     shouldAutoScrollRef.current = true;
+     lastScrollTopRef.current = 0;
+     isReRunningRef.current = true;
+-    // Get the saved configuration to determine what to run
++
+     const savedConfiguration = get(collection, 'runnerConfiguration', null);
+-    const savedSelectedItems = savedConfiguration?.selectedRequestItems || [];
+     const savedDelay = savedConfiguration?.delay !== undefined ? savedConfiguration.delay : delay;
++    const selectedItemsForRunAgain = getSelectedRequestItemsForRunAgain({
++      runnerInfo,
++      items,
++      savedConfiguration
++    });
++
+     await clearStoredRunnerExchanges();
+     dispatch(
+       runCollectionFolder(
+@@ -211,7 +224,7 @@ export default function RunnerResults({ collection }) {
+         true,
+         Number(savedDelay),
+         tags,
+-        savedSelectedItems
++        selectedItemsForRunAgain
+       )
+     );
+   };
+@@ -420,7 +433,8 @@ export default function RunnerResults({ collection }) {
+                           : null}
+                       </span>
+                       <span
+-                        className={`mr-1 ml-2 ${item.status == 'skipped' ? 'skipped-request' : anyTestFailed(item) ? 'danger' : ''}`}
++                        data-testid="runner-result-item-name"
++                        className={`mr-1 ml-2 ${item.status === 'skipped' ? 'skipped-request' : anyTestFailed(item) ? 'danger' : ''}`}
+                       >
+                         {item.displayName}
+                       </span>
+diff --git a/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/CollectionItemRow/index.jsx b/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/CollectionItemRow/index.jsx
+index ab0286f07..56f925de2 100644
+--- a/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/CollectionItemRow/index.jsx
++++ b/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/CollectionItemRow/index.jsx
+@@ -807,7 +807,9 @@ const CollectionItemRow = ({
+                   data-testid="request-item-chevron"
+                 />
+               </ActionIcon>
+-            ) : null}
++            ) : (
++              <div style={{ width: 16, minWidth: 16 }} aria-hidden="true" />
++            )}
+ 
+             <div className="ml-1 flex w-full h-full items-center overflow-hidden">
+               <CollectionItemIcon item={item} />
+diff --git a/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/RequestMethod/StyledWrapper.js b/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/RequestMethod/StyledWrapper.js
+index 7b2eafd5b..f68e45f2f 100644
+--- a/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/RequestMethod/StyledWrapper.js
++++ b/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/RequestMethod/StyledWrapper.js
+@@ -5,7 +5,9 @@ const Wrapper = styled.div`
+   display: flex;
+   align-self: stretch;
+   align-items: center;
+-  min-width: 34px;
++  justify-content: flex-end;
++  width: 54px;
++  min-width: 54px;
+   flex-shrink: 0;
+ 
+   span {
+diff --git a/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/RequestMethod/index.js b/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/RequestMethod/index.js
+index 8f0e8688d..2378df7ef 100644
+--- a/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/RequestMethod/index.js
++++ b/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/RequestMethod/index.js
+@@ -12,9 +12,7 @@ const getMethodText = (item, { isGrpc, isWS, isGraphQL }) => {
+   if (isGrpc) return 'grpc';
+   if (isWS) return 'ws';
+   if (isGraphQL) return 'gql';
+-  return item.request.method.length > 5
+-    ? item.request.method.substring(0, 3)
+-    : item.request.method;
++  return item.request.method;
+ };
+ 
+ const getClassname = (method = '', { isGrpc, isWS, isGraphQL }) => {
+diff --git a/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/RunCollectionItem/index.js b/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/RunCollectionItem/index.js
+index d43ff6adc..3355f4754 100644
+--- a/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/RunCollectionItem/index.js
++++ b/packages/bruno-app/src/components/Sidebar/Collections/Collection/CollectionItem/RunCollectionItem/index.js
+@@ -6,19 +6,34 @@ import { useDispatch, useSelector } from 'react-redux';
+ import useClearStoredRunnerExchanges from 'hooks/useClearStoredRunnerExchanges';
+ import { addTab } from 'providers/ReduxStore/slices/tabs';
+ import { runCollectionFolder } from 'providers/ReduxStore/slices/collections/actions';
+-import { flattenItems } from 'utils/collections';
++import { areItemsLoading, getEffectiveTagsForItem, getRequestItemsForCollectionRun } from 'utils/collections';
+ import StyledWrapper from './StyledWrapper';
+-import { areItemsLoading } from 'utils/collections';
+ import RunnerTags from 'components/RunnerResults/RunnerTags/index';
+-import { getEffectiveTagsForItem, getRequestItemsForCollectionRun } from 'utils/collections/index';
++import RunConfigurationPanel from 'components/RunnerResults/RunConfigurationPanel';
+ import Button from 'ui/Button';
+ 
+-// stable reference, so an unset runnerTags doesn't invalidate the run counts on every render
++const buildRunConfigurationCollection = (collection, runTargetFolder) => {
++  if (!collection) {
++    return null;
++  }
++
++  if (!runTargetFolder) {
++    return collection;
++  }
++
++  return {
++    ...collection,
++    items: runTargetFolder.items || [],
++    pathname: runTargetFolder.pathname
++  };
++};
++
+ const NO_RUNNER_TAGS = { include: [], exclude: [] };
+ 
+ const RunCollectionItem = ({ collectionUid, item, onClose }) => {
+   const dispatch = useDispatch();
+   const [delay, setDelay] = useState('');
++  const [selectedRequestItems, setSelectedRequestItems] = useState([]);
+ 
+   const collection = useSelector((state) => state.collections.collections?.find((c) => c.uid === collectionUid));
+   const isCollectionRunInProgress = collection?.runnerResult?.info?.status && (collection?.runnerResult?.info?.status !== 'ended');
+@@ -28,7 +43,7 @@ const RunCollectionItem = ({ collectionUid, item, onClose }) => {
+ 
+   const clearStoredRunnerExchanges = useClearStoredRunnerExchanges(collection.uid);
+ 
+-  const onSubmit = async (recursive) => {
++  const onSubmit = async ({ recursive, selectedRequestUids }) => {
+     dispatch(
+       addTab({
+         uid: uuid(),
+@@ -38,7 +53,14 @@ const RunCollectionItem = ({ collectionUid, item, onClose }) => {
+     );
+     if (!isCollectionRunInProgress) {
+       await clearStoredRunnerExchanges();
+-      dispatch(runCollectionFolder(collection.uid, item ? item.uid : null, recursive, delay ? Number(delay) : null, tags));
++      dispatch(runCollectionFolder(
++        collection.uid,
++        item ? item.uid : null,
++        recursive,
++        delay ? Number(delay) : null,
++        tags,
++        selectedRequestUids
++      ));
+     }
+     onClose();
+   };
+@@ -56,12 +78,11 @@ const RunCollectionItem = ({ collectionUid, item, onClose }) => {
+   };
+ 
+   const isFolderLoading = areItemsLoading(item);
+-
+   const items = item ? item.items : collection.items;
+ 
+-  // two full tree walks, so they are held across the re-renders driven by the delay input
+   const requestCounts = useMemo(() => {
+     const inheritedTags = item ? getEffectiveTagsForItem(collection, item) : [];
++
+     return {
+       recursiveRun: getRequestItemsForCollectionRun({ recursive: true, tags, items, inheritedTags }).length,
+       folderRun: getRequestItemsForCollectionRun({ recursive: false, tags, items, inheritedTags }).length
+@@ -71,67 +92,118 @@ const RunCollectionItem = ({ collectionUid, item, onClose }) => {
+   const shouldDisableRecursiveFolderRun = requestCounts.recursiveRun <= 0;
+   const shouldDisableFolderRun = requestCounts.folderRun <= 0;
+ 
++  const selectedCount = selectedRequestItems.length;
++
++  // Using memoization to avoid unwanted resets of users' request de-/selection and/or rearrangement
++  const runConfigCollection = useMemo(
++    () => buildRunConfigurationCollection(collection, item),
++    [collection, item]
++  );
++
+   return (
+     <StyledWrapper>
+-      <Modal size="md" title="Collection Runner" hideFooter={true} handleCancel={onClose}>
+-        <div>
+-          <div className="mb-1" data-testid="folder-run-count">
+-            <span className="font-medium">Run</span>
+-            <span className="ml-1 text-xs">({requestCounts.folderRun} requests)</span>
+-          </div>
+-          <div className="mb-3 description">This will only run the requests in this folder.</div>
+-          <div className="mb-1" data-testid="folder-recursive-run-count">
+-            <span className="font-medium">Recursive Run</span>
+-            <span className="ml-1 text-xs">({requestCounts.recursiveRun} requests)</span>
+-          </div>
+-          <div className={`description ${isFolderLoading ? 'mb-2' : 'mb-6'}`}>This will run all the requests in this folder and all its subfolders.</div>
+-          {isFolderLoading ? <div className="mb-8 warning">Requests in this folder are still loading.</div> : null}
+-          {isCollectionRunInProgress ? <div className="mb-6 warning">A Collection Run is already in progress.</div> : null}
+-
+-          <hr className="divider" />
+-
+-          {/* Timings */}
+-          <div className="flex flex-col items-start gap-2 mb-8">
+-            <label htmlFor="runner-delay" className="block text-sm">Delay between requests (ms)</label>
+-            <input
+-              id="runner-delay"
+-              type="number"
+-              className="textbox w-1/2"
+-              placeholder="e.g. 5"
+-              autoComplete="off"
+-              autoCorrect="off"
+-              autoCapitalize="off"
+-              spellCheck="false"
+-              value={delay}
+-              onChange={(e) => setDelay(e.target.value)}
+-            />
++      <Modal size="lg" title="Collection Runner" hideFooter={true} handleCancel={onClose}>
++        <div className="flex gap-4">
++          <div className="w-1/2">
++            <div className="mb-1" data-testid="folder-run-count">
++              <span className="font-medium">Run</span>
++              <span className="ml-1 text-xs">({requestCounts.folderRun} requests)</span>
++            </div>
++            <div className="mb-3 description">This will only run the requests in this folder.</div>
++            <div className="mb-1" data-testid="folder-recursive-run-count">
++              <span className="font-medium">Recursive Run</span>
++              <span className="ml-1 text-xs">({requestCounts.recursiveRun} requests)</span>
++            </div>
++            <div className={`description ${isFolderLoading ? 'mb-2' : 'mb-4'}`}>This will run all the requests in this folder and all its subfolders.</div>
++            {isFolderLoading ? <div className="mb-4 warning">Requests in this folder are still loading.</div> : null}
++            {isCollectionRunInProgress ? <div className="mb-4 warning">A Collection Run is already in progress.</div> : null}
++
++            <hr className="divider" />
++
++            <div className="flex flex-col items-start gap-2 mb-4">
++              <label htmlFor="runner-delay" className="block text-sm">Delay between requests (ms)</label>
++              <input
++                id="runner-delay"
++                type="number"
++                className="textbox w-1/2"
++                placeholder="e.g. 5"
++                autoComplete="off"
++                autoCorrect="off"
++                autoCapitalize="off"
++                spellCheck="false"
++                value={delay}
++                onChange={(e) => setDelay(e.target.value)}
++              />
++            </div>
++
++            <RunnerTags collectionUid={collection.uid} className="mb-4" />
++
++            <div className="flex justify-end bruno-modal-footer mt-4">
++              <Button type="button" color="secondary" variant="ghost" onClick={onClose} className="mr-3">
++                Cancel
++              </Button>
++              {
++                isCollectionRunInProgress
++                  ? (
++                      <Button type="submit" onClick={handleViewRunner}>
++                        View Run
++                      </Button>
++                    )
++                  : (
++                      <>
++                        <Button
++                          type="submit"
++                          disabled={shouldDisableRecursiveFolderRun}
++                          aria-label="Recursive Run"
++                          onClick={() => onSubmit({ recursive: true, selectedRequestUids: undefined })}
++                          className="mr-3"
++                        >
++                          Recursive Run ({requestCounts.recursiveRun})
++                        </Button>
++                        <Button
++                          type="submit"
++                          disabled={shouldDisableFolderRun}
++                          aria-label="Run"
++                          onClick={() => onSubmit({ recursive: false, selectedRequestUids: undefined })}
++                          className="mr-3"
++                        >
++                          Run ({requestCounts.folderRun})
++                        </Button>
++                      </>
++                    )
++              }
++            </div>
+           </div>
+ 
+-          {/* Tags for the collection run */}
+-          <RunnerTags collectionUid={collection.uid} className="mb-6" />
+-
+-          <div className="flex justify-end bruno-modal-footer">
+-            <Button type="button" color="secondary" variant="ghost" onClick={onClose} className="mr-3">
+-              Cancel
+-            </Button>
+-            {
+-              isCollectionRunInProgress
+-                ? (
+-                    <Button type="submit" onClick={handleViewRunner}>
+-                      View Run
++          <div className="w-1/2 border-l pl-4 flex flex-col">
++            {runConfigCollection && (
++              <>
++                <div className="flex-1 min-h-0">
++                  <RunConfigurationPanel
++                    collection={runConfigCollection}
++                    selectedItems={selectedRequestItems}
++                    setSelectedItems={setSelectedRequestItems}
++                    tags={tags}
++                    persistConfiguration={false}
++                  />
++                </div>
++
++                {!isCollectionRunInProgress && (
++                  <div className="mt-3 flex justify-end">
++                    <Button
++                      type="submit"
++                      disabled={selectedCount === 0}
++                      onClick={() => onSubmit({
++                        recursive: true,
++                        selectedRequestUids: selectedRequestItems
++                      })}
++                    >
++                      Run {selectedCount} Request{selectedCount !== 1 ? 's' : ''}
+                     </Button>
+-                  )
+-                : (
+-                    <>
+-                      <Button type="submit" disabled={shouldDisableRecursiveFolderRun} onClick={() => onSubmit(true)} className="mr-3">
+-                        Recursive Run
+-                      </Button>
+-                      <Button type="submit" disabled={shouldDisableFolderRun} onClick={() => onSubmit(false)}>
+-                        Run
+-                      </Button>
+-                    </>
+-                  )
+-            }
++                  </div>
++                )}
++              </>
++            )}
+           </div>
+         </div>
+       </Modal>
 diff --git a/packages/bruno-app/src/i18n-zh/dict-all.js b/packages/bruno-app/src/i18n-zh/dict-all.js
 new file mode 100644
-index 0000000..557eea6
+index 000000000..557eea655
 --- /dev/null
 +++ b/packages/bruno-app/src/i18n-zh/dict-all.js
 @@ -0,0 +1,1544 @@
@@ -2641,10 +3927,10 @@ index 0000000..557eea6
 +export default dictAll;
 diff --git a/packages/bruno-app/src/i18n-zh/dict.js b/packages/bruno-app/src/i18n-zh/dict.js
 new file mode 100644
-index 0000000..28b11cd
+index 000000000..c994140dd
 --- /dev/null
 +++ b/packages/bruno-app/src/i18n-zh/dict.js
-@@ -0,0 +1,206 @@
+@@ -0,0 +1,215 @@
 +// 英文原文 -> 简体中文。只做整串精确匹配。
 +// 试用版范围：主界面。
 +const dict = {
@@ -2792,6 +4078,15 @@ index 0000000..28b11cd
 +  'Headers': '请求头',
 +  'Auth': '认证',
 +  'Vars': '变量',
++  'Scripts & Tests': '脚本与测试',
++  'Form': '表单',
++  'More': '更多',
++  'Saved': '已保存',
++  'Unsaved': '未保存',
++  'Duplicate as Tab': '复制为标签',
++  'Press': '按',
++  'to send, the response shows here': '发送，结果显示在这里',
++  'All changes saved': '所有改动已保存',
 +  'Script': '脚本',
 +  'Assert': '断言',
 +  'Tests': '测试',
@@ -2853,7 +4148,7 @@ index 0000000..28b11cd
 +export default dict;
 diff --git a/packages/bruno-app/src/i18n-zh/index.js b/packages/bruno-app/src/i18n-zh/index.js
 new file mode 100644
-index 0000000..14696e7
+index 000000000..14696e770
 --- /dev/null
 +++ b/packages/bruno-app/src/i18n-zh/index.js
 @@ -0,0 +1,128 @@
@@ -2987,7 +4282,7 @@ index 0000000..14696e7
 +}
 diff --git a/packages/bruno-app/src/i18n-zh/patterns.js b/packages/bruno-app/src/i18n-zh/patterns.js
 new file mode 100644
-index 0000000..2f32b7e
+index 000000000..2f32b7eb7
 --- /dev/null
 +++ b/packages/bruno-app/src/i18n-zh/patterns.js
 @@ -0,0 +1,21 @@
@@ -3013,7 +4308,7 @@ index 0000000..2f32b7e
 +export const isPluralSuffix = (node) =>
 +  node.nodeValue === 's' && COUNTED_NOUNS.has(node.previousSibling?.nodeValue?.trim());
 diff --git a/packages/bruno-app/src/index.js b/packages/bruno-app/src/index.js
-index 9c9bc22..1b4ef4b 100644
+index 9c9bc22cc..1b4ef4bd2 100644
 --- a/packages/bruno-app/src/index.js
 +++ b/packages/bruno-app/src/index.js
 @@ -1,3 +1,4 @@
@@ -3021,9 +4316,802 @@ index 9c9bc22..1b4ef4b 100644
  import React, { useEffect } from 'react';
  import ReactDOM from 'react-dom/client';
  import App from './pages/index';
+diff --git a/packages/bruno-app/src/providers/PromptVariables/index.js b/packages/bruno-app/src/providers/PromptVariables/index.js
+index a0b02da97..73350e4ed 100644
+--- a/packages/bruno-app/src/providers/PromptVariables/index.js
++++ b/packages/bruno-app/src/providers/PromptVariables/index.js
+@@ -5,6 +5,8 @@ const PromptVariablesContext = createContext();
+ 
+ export function PromptVariablesProvider({ children }) {
+   const [modalState, setModalState] = useState({ open: false, prompts: [], resolve: null, reject: null });
++  const [promptValues, setPromptValues] = useState({});
++  const [savePromptValues, setSavePromptValues] = useState(false);
+ 
+   const prompt = useCallback((prompts) => {
+     return new Promise((resolve, reject) => {
+@@ -25,6 +27,10 @@ export function PromptVariablesProvider({ children }) {
+   }
+ 
+   const handleSubmit = (values) => {
++    if (savePromptValues) {
++      setPromptValues((prev) => ({ ...prev, ...values }));
++    }
++
+     modalState.resolve(values);
+     setModalState({ open: false, prompts: [], resolve: null, reject: null });
+   };
+@@ -41,6 +47,9 @@ export function PromptVariablesProvider({ children }) {
+         <PromptVariablesModal
+           title="Input Required"
+           prompts={modalState.prompts}
++          promptValues={promptValues}
++          savePromptValues={savePromptValues}
++          setSavePromptValues={setSavePromptValues}
+           onSubmit={handleSubmit}
+           onCancel={handleCancel}
+         />
+diff --git a/packages/bruno-app/src/providers/ReduxStore/slices/collections/actions.js b/packages/bruno-app/src/providers/ReduxStore/slices/collections/actions.js
+index 81ed8e3f7..0822bd61d 100644
+--- a/packages/bruno-app/src/providers/ReduxStore/slices/collections/actions.js
++++ b/packages/bruno-app/src/providers/ReduxStore/slices/collections/actions.js
+@@ -28,7 +28,8 @@ import {
+   buildSidebarEntries,
+   getVisibleSidebarUidsInOrder,
+   generateTransientRequestName,
+-  isPutObjectPresignedUrl
++  isPutObjectPresignedUrl,
++  flattenItems
+ } from 'utils/collections';
+ import { uuid, waitForNextTick } from 'utils/common';
+ import { cancelNetworkRequest, connectWS, sendGrpcRequest, sendNetworkRequest, sendWsRequest } from 'utils/network/index';
+@@ -982,6 +983,73 @@ export const cloneItem = (newName, newFilename, itemUid, collectionUid) => (disp
+   });
+ };
+ 
++// Duplicates a request into the collection's temp directory as a transient (unsaved) request,
++// mirroring Postman's "Duplicate Tab" behavior. Folders are not supported — they require a
++// committed name on disk to be meaningful.
++export const cloneItemAsTransient = (itemUid, collectionUid) => (dispatch, getState) => {
++  const state = getState();
++  const collection = findCollectionByUid(state.collections.collections, collectionUid);
++
++  return new Promise((resolve, reject) => {
++    if (!collection) {
++      return reject(new Error('Collection not found'));
++    }
++
++    const tempDirectory = state.collections.tempDirectories?.[collectionUid];
++    if (!tempDirectory) {
++      return reject(new Error('Temporary directory is not initialized for this collection'));
++    }
++
++    const item = findItemInCollection(cloneDeep(collection), itemUid);
++    if (!item) {
++      return reject(new Error('Unable to locate item'));
++    }
++    if (isItemAFolder(item)) {
++      return reject(new Error('Folders cannot be duplicated as a tab'));
++    }
++
++    const transientRequests = filter(
++      flattenItems(collection.items),
++      (i) => isItemARequest(i) && i.pathname && i.pathname.startsWith(tempDirectory)
++    );
++    const takenNames = new Set(transientRequests.map((i) => i.name));
++    let newName = `${item.name} copy`;
++    for (let n = 2; takenNames.has(newName); n++) {
++      newName = `${item.name} copy ${n}`;
++    }
++    const newFilename = sanitizeName(newName);
++    const filename = resolveRequestFilename(newFilename, collection.format);
++
++    // The `isTransient` flag is inferred at load time from the file's path
++    // (it's never persisted to disk), so we don't set it here — the schema is strict.
++    const itemToSave = refreshUidsInItem(transformRequestToSaveToFilesystem(item));
++    set(itemToSave, 'name', trim(newName));
++    set(itemToSave, 'filename', trim(filename));
++    const items = filter(collection.items, (i) => isItemAFolder(i) || isItemARequest(i));
++    itemToSave.seq = items.length + 1;
++
++    const fullPathname = path.join(tempDirectory, filename);
++    const { ipcRenderer } = window;
++
++    itemSchema
++      .validate(itemToSave)
++      .then(() => ipcRenderer.invoke('renderer:new-request', fullPathname, itemToSave))
++      .then(() => {
++        dispatch(
++          insertTaskIntoQueue({
++            uid: uuid(),
++            type: 'OPEN_REQUEST',
++            collectionUid,
++            itemPathname: fullPathname,
++            preview: false
++          })
++        );
++        resolve();
++      })
++      .catch(reject);
++  });
++};
++
+ export const pasteItem = (targetCollectionUid, targetItemUid = null) => (dispatch, getState) => {
+   const state = getState();
+ 
+diff --git a/packages/bruno-app/src/providers/ReduxStore/slices/collections/applyQueryParamsToUrl.spec.js b/packages/bruno-app/src/providers/ReduxStore/slices/collections/applyQueryParamsToUrl.spec.js
+new file mode 100644
+index 000000000..bc67955e8
+--- /dev/null
++++ b/packages/bruno-app/src/providers/ReduxStore/slices/collections/applyQueryParamsToUrl.spec.js
+@@ -0,0 +1,118 @@
++import { applyQueryParamsToUrl } from './index';
++
++const queryParam = (name, value, enabled = true) => ({ name, value, type: 'query', enabled });
++const pathParam = (name, value, enabled = true) => ({ name, value, type: 'path', enabled });
++
++describe('applyQueryParamsToUrl', () => {
++  it('appends enabled query params to a URL with no query string', () => {
++    const request = {
++      url: 'https://api.example.com/items',
++      params: [queryParam('partial', 'true'), queryParam('limit', '10')]
++    };
++    applyQueryParamsToUrl(request);
++    expect(request.url).toBe('https://api.example.com/items?partial=true&limit=10');
++  });
++
++  it('replaces an existing query string with the params array', () => {
++    const request = {
++      url: 'https://api.example.com/items?stale=yes&dropped=1',
++      params: [queryParam('partial', 'true')]
++    };
++    applyQueryParamsToUrl(request);
++    expect(request.url).toBe('https://api.example.com/items?partial=true');
++  });
++
++  it('excludes disabled query params', () => {
++    const request = {
++      url: 'https://api.example.com/items',
++      params: [queryParam('active', 'true'), queryParam('skipped', 'x', false)]
++    };
++    applyQueryParamsToUrl(request);
++    expect(request.url).toBe('https://api.example.com/items?active=true');
++  });
++
++  it('strips an existing query string when all query params are disabled', () => {
++    const request = {
++      url: 'https://api.example.com/items?stale=yes',
++      params: [queryParam('a', '1', false), queryParam('b', '2', false)]
++    };
++    applyQueryParamsToUrl(request);
++    expect(request.url).toBe('https://api.example.com/items');
++  });
++
++  it('leaves the URL unchanged when there are no query params and no query string', () => {
++    const request = { url: 'https://api.example.com/items', params: [] };
++    applyQueryParamsToUrl(request);
++    expect(request.url).toBe('https://api.example.com/items');
++  });
++
++  it('preserves an inline URL query when the .bru has no params:query block', () => {
++    const request = { url: 'https://api.example.com/items?inline=1', params: [] };
++    applyQueryParamsToUrl(request);
++    expect(request.url).toBe('https://api.example.com/items?inline=1');
++  });
++
++  it('preserves an inline URL query when the .bru only has path params', () => {
++    const request = {
++      url: 'https://api.example.com/:id?inline=1',
++      params: [pathParam('id', '123')]
++    };
++    applyQueryParamsToUrl(request);
++    expect(request.url).toBe('https://api.example.com/:id?inline=1');
++  });
++
++  it('ignores path params when building the query string', () => {
++    const request = {
++      url: 'https://api.example.com/:id/items',
++      params: [queryParam('partial', 'true'), pathParam('id', '123')]
++    };
++    applyQueryParamsToUrl(request);
++    expect(request.url).toBe('https://api.example.com/:id/items?partial=true');
++  });
++
++  it('preserves a hash fragment when appending a query string', () => {
++    const request = {
++      url: 'https://api.example.com/items#section',
++      params: [queryParam('partial', 'true')]
++    };
++    applyQueryParamsToUrl(request);
++    expect(request.url).toBe('https://api.example.com/items?partial=true#section');
++  });
++
++  it('preserves a hash fragment when replacing an existing query string', () => {
++    const request = {
++      url: 'https://api.example.com/items?stale=yes#section',
++      params: [queryParam('partial', 'true')]
++    };
++    applyQueryParamsToUrl(request);
++    expect(request.url).toBe('https://api.example.com/items?partial=true#section');
++  });
++
++  it('preserves a hash fragment when stripping the query string', () => {
++    const request = {
++      url: 'https://api.example.com/items?stale=yes#section',
++      params: [queryParam('a', '1', false)]
++    };
++    applyQueryParamsToUrl(request);
++    expect(request.url).toBe('https://api.example.com/items#section');
++  });
++
++  it('does not encode values (encoding happens later in the pipeline)', () => {
++    const request = {
++      url: 'https://api.example.com/items',
++      params: [queryParam('q', 'hello world')]
++    };
++    applyQueryParamsToUrl(request);
++    expect(request.url).toBe('https://api.example.com/items?q=hello world');
++  });
++
++  it('is a no-op when request is undefined', () => {
++    expect(() => applyQueryParamsToUrl(undefined)).not.toThrow();
++  });
++
++  it('is a no-op when request.params is undefined', () => {
++    const request = { url: 'https://api.example.com/items' };
++    applyQueryParamsToUrl(request);
++    expect(request.url).toBe('https://api.example.com/items');
++  });
++});
+diff --git a/packages/bruno-app/src/providers/ReduxStore/slices/collections/index.js b/packages/bruno-app/src/providers/ReduxStore/slices/collections/index.js
+index a21087ec1..22603014a 100644
+--- a/packages/bruno-app/src/providers/ReduxStore/slices/collections/index.js
++++ b/packages/bruno-app/src/providers/ReduxStore/slices/collections/index.js
+@@ -1,4 +1,4 @@
+-import { parseQueryParams, buildQueryString as stringifyQueryParams, getDataTypeFromValue, parseValueByDataType, resolveEnvironmentInheritance } from '@usebruno/common/utils';
++import { parseQueryParams, buildQueryString as stringifyQueryParams, buildUrlWithQueryParams, getDataTypeFromValue, parseValueByDataType, resolveEnvironmentInheritance } from '@usebruno/common/utils';
+ import { uuid } from 'utils/common';
+ import { find, map, concat, filter, each, cloneDeep, get, set, pick, isEqual } from 'lodash';
+ import { createSlice } from '@reduxjs/toolkit';
+@@ -254,6 +254,20 @@ const applyDataType = (variable, dataType) => {
+   return variable;
+ };
+ 
++/**
++ * Applies enabled query params from request.params into request.url when a
++ * .bru file is loaded from disk. Without this the URL bar and outbound requests
++ * omit params:query entries until the user interacts with the params UI.
++ * Skipped when the .bru has no params:query block — otherwise an inline
++ * ?foo=bar in the URL would be stripped despite no modeled state to replace it.
++ */
++export const applyQueryParamsToUrl = (request) => {
++  if (!request || !request.params) return;
++  if (!request.params.some((p) => p.type === 'query')) return;
++  const enabledQueryParams = filter(request.params, (p) => p.enabled && p.type === 'query');
++  request.url = buildUrlWithQueryParams(request.url, enabledQueryParams);
++};
++
+ export const collectionsSlice = createSlice({
+   name: 'collections',
+   initialState,
+@@ -3144,6 +3158,7 @@ export const collectionsSlice = createSlice({
+             currentItem.seq = file.data.seq;
+             currentItem.tags = file.data.tags;
+             currentItem.request = mergeRequestWithPreservedUids(currentItem.request, file.data.request);
++            applyQueryParamsToUrl(currentItem.request);
+             currentItem.filename = file.meta.name;
+             currentItem.pathname = file.meta.pathname;
+             currentItem.raw = file.data.raw;
+@@ -3156,7 +3171,7 @@ export const collectionsSlice = createSlice({
+             currentItem.error = file.error;
+             currentItem.isTransient = isTransientFile;
+           } else {
+-            currentSubItems.push({
++            const newItem = {
+               uid: file.data.uid,
+               name: file.data.name,
+               type: file.data.type,
+@@ -3175,7 +3190,9 @@ export const collectionsSlice = createSlice({
+               size: file.size,
+               error: file.error,
+               isTransient: isTransientFile
+-            });
++            };
++            currentSubItems.push(newItem);
++            applyQueryParamsToUrl(newItem.request);
+           }
+         }
+       }
+@@ -3306,6 +3323,7 @@ export const collectionsSlice = createSlice({
+             item.seq = file.data.seq;
+             item.tags = file.data.tags;
+             item.request = mergeRequestWithPreservedUids(item.request, file.data.request);
++            applyQueryParamsToUrl(item.request);
+             item.settings = file.data.settings;
+             item.examples = file.data.examples;
+             item.app = file.data.app ? { ...file.data.app } : null;
+diff --git a/packages/bruno-app/src/themes/dark/dark.js b/packages/bruno-app/src/themes/dark/dark.js
+index d03af1e78..906c57c69 100644
+--- a/packages/bruno-app/src/themes/dark/dark.js
++++ b/packages/bruno-app/src/themes/dark/dark.js
+@@ -98,7 +98,7 @@ const darkTheme = {
+   brand: palette.primary.SOLID,
+   text: palette.text.BASE,
+   textLink: palette.hues.BLUE,
+-  draftColor: '#cc7b1b',
++  draftColor: palette.text.BASE,
+   bg: palette.background.BASE,
+ 
+   primary: {
+@@ -269,12 +269,12 @@ const darkTheme = {
+   request: {
+     methods: {
+       get: palette.hues.GREEN,
+-      post: palette.hues.INDIGO,
++      post: palette.hues.BLUE,
+       put: palette.hues.ORANGE,
+       delete: lighten(0.08, palette.hues.RED),
+-      patch: palette.hues.ORANGE,
++      patch: palette.hues.PURPLE,
+       options: palette.hues.TEAL,
+-      head: palette.hues.CYAN
++      head: palette.hues.PINK
+     },
+ 
+     grpc: palette.hues.TEAL,
+diff --git a/packages/bruno-app/src/themes/dark/vscode.js b/packages/bruno-app/src/themes/dark/vscode.js
+index 25bd37ef0..ca9f64c19 100644
+--- a/packages/bruno-app/src/themes/dark/vscode.js
++++ b/packages/bruno-app/src/themes/dark/vscode.js
+@@ -254,7 +254,7 @@ const vscodeDarkTheme = {
+       post: '#dcdcaa',
+       put: colors.ORANGE,
+       delete: colors.RED,
+-      patch: colors.ORANGE,
++      patch: colors.PURPLE,
+       options: colors.GRAY_7,
+       head: colors.BLUE
+     },
+diff --git a/packages/bruno-app/src/themes/light/light.js b/packages/bruno-app/src/themes/light/light.js
+index bde4bf017..ec3d5ab71 100644
+--- a/packages/bruno-app/src/themes/light/light.js
++++ b/packages/bruno-app/src/themes/light/light.js
+@@ -90,7 +90,7 @@ const lightTheme = {
+   brand: palette.primary.SOLID,
+   text: palette.text.BASE,
+   textLink: palette.hues.BLUE,
+-  draftColor: '#cc7b1b',
++  draftColor: palette.text.BASE,
+   bg: palette.background.BASE,
+ 
+   primary: {
+@@ -261,12 +261,12 @@ const lightTheme = {
+   request: {
+     methods: {
+       get: palette.hues.GREEN,
+-      post: palette.hues.PURPLE,
++      post: palette.hues.BLUE,
+       put: palette.hues.ORANGE,
+       delete: palette.hues.RED,
+       patch: palette.hues.PURPLE,
+       options: palette.hues.TEAL,
+-      head: palette.hues.CYAN
++      head: palette.hues.PINK
+     },
+ 
+     grpc: palette.hues.INDIGO,
+diff --git a/packages/bruno-app/src/themes/light/vscode.js b/packages/bruno-app/src/themes/light/vscode.js
+index 74c69b06a..29583bb4f 100644
+--- a/packages/bruno-app/src/themes/light/vscode.js
++++ b/packages/bruno-app/src/themes/light/vscode.js
+@@ -253,7 +253,7 @@ const vscodeLightTheme = {
+       post: colors.YELLOW,
+       put: '#d18616',
+       delete: colors.RED,
+-      patch: '#d18616',
++      patch: colors.PURPLE,
+       options: colors.GRAY_7,
+       head: colors.BLUE
+     },
+diff --git a/packages/bruno-app/src/ui/ResponsiveTabs/index.js b/packages/bruno-app/src/ui/ResponsiveTabs/index.js
+index 340165ca6..ce08a52ba 100644
+--- a/packages/bruno-app/src/ui/ResponsiveTabs/index.js
++++ b/packages/bruno-app/src/ui/ResponsiveTabs/index.js
+@@ -1,7 +1,7 @@
+ import React, { useEffect, useState, useRef, useCallback, useMemo } from 'react';
+ import classnames from 'classnames';
+ import MenuDropdown from 'ui/MenuDropdown';
+-import { IconChevronsRight } from '@tabler/icons';
++import { IconChevronsRight, IconChevronDown } from '@tabler/icons';
+ import StyledWrapper from './StyledWrapper';
+ 
+ const DROPDOWN_WIDTH = 60;
+@@ -33,11 +33,13 @@ const ResponsiveTabs = ({
+   const tabsContainerRef = useRef(null);
+   const tabRefsMap = useRef({});
+   const menuDropdownRef = useRef(null);
++  const groupMenuRef = useRef(null);
+ 
+   const handleTabSelect = useCallback(
+     (tabKey) => {
+       onTabSelect(tabKey);
+       menuDropdownRef.current?.hide();
++      groupMenuRef.current?.hide();
+     },
+     [onTabSelect]
+   );
+@@ -57,10 +59,15 @@ const ResponsiveTabs = ({
+     let currentWidth = 0;
+ 
+     for (const tab of tabs) {
++      // overflowOnly 的标签不占横向位置，固定收进“更多”菜单。
++      if (tab.overflowOnly) {
++        overflow.push(tab);
++        continue;
++      }
+       const tabElement = tabRefsMap.current[tab.key];
+       const tabWidth = tabElement?.offsetWidth + 20 || 100;
+ 
+-      if (currentWidth + tabWidth <= availableWidth && !overflow.length) {
++      if (currentWidth + tabWidth <= availableWidth && !overflow.some((t) => !t.overflowOnly)) {
+         visible.push(tab);
+         currentWidth += tabWidth;
+       } else {
+@@ -198,6 +205,7 @@ const ResponsiveTabs = ({
+   }, []);
+ 
+   const renderTab = (tab) => {
++    if (tab.children) return renderGroupTab(tab);
+     const isActive = tab.key === activeTab;
+ 
+     return (
+@@ -215,6 +223,37 @@ const ResponsiveTabs = ({
+     );
+   };
+ 
++  // 分组标签：点开是下拉菜单，菜单里的任一项处于选中时，分组标签本身高亮。
++  const renderGroupTab = (tab) => {
++    const isActive = tab.children.some((child) => child.key === activeTab);
++    const items = tab.children.map((child) => ({
++      id: child.key,
++      label: (
++        <span className="flex items-center gap-1">
++          {child.label}
++          {child.indicator}
++        </span>
++      ),
++      ariaLabel: typeof child.label === 'string' ? child.label : child.key,
++      onClick: () => handleTabSelect(child.key),
++      className: classnames({ active: child.key === activeTab })
++    }));
++    return (
++      <MenuDropdown key={tab.key} ref={groupMenuRef} items={items} placement="bottom-start" selectedItemId={activeTab}>
++        <div
++          role="tab"
++          aria-selected={isActive}
++          data-testid={`responsive-tab-${tab.key}`}
++          className={classnames('tab select-none flex items-center gap-1', tab.key, { active: isActive })}
++        >
++          {tab.label}
++          {tab.indicator}
++          <IconChevronDown size={14} strokeWidth={2} />
++        </div>
++      </MenuDropdown>
++    );
++  };
++
+   const rightContentClassName = classnames('flex justify-end items-center', {
+     expandable: rightSideExpandable
+   });
+@@ -225,7 +264,7 @@ const ResponsiveTabs = ({
+ 
+   // Convert overflow tabs to MenuDropdown items format
+   const overflowMenuItems = useMemo(() => {
+-    return overflowTabs.map((tab) => ({
++    return overflowTabs.flatMap((tab) => (tab.children || [tab]).map((tab) => ({
+       id: tab.key,
+       label: (
+         <span className="flex items-center gap-1">
+@@ -236,7 +275,7 @@ const ResponsiveTabs = ({
+       ariaLabel: typeof tab.label === 'string' ? tab.label : tab.key,
+       onClick: () => handleTabSelect(tab.key),
+       className: classnames({ active: tab.key === activeTab })
+-    }));
++    })));
+   }, [overflowTabs, activeTab, handleTabSelect]);
+ 
+   return (
+diff --git a/packages/bruno-cli/src/runner/prepare-request.js b/packages/bruno-cli/src/runner/prepare-request.js
+index e73adbfea..d35b229de 100644
+--- a/packages/bruno-cli/src/runner/prepare-request.js
++++ b/packages/bruno-cli/src/runner/prepare-request.js
+@@ -10,6 +10,7 @@ const { buildHeaderEntries } = require('@usebruno/js');
+ const path = require('node:path');
+ const { isLargeFile } = require('../utils/filesystem');
+ const { getFormattedOauth2Credentials } = require('../utils/oauth2');
++const { buildUrlWithQueryParams } = require('@usebruno/common/utils');
+ 
+ const STREAMING_FILE_SIZE_THRESHOLD = 20 * 1024 * 1024; // 20MB
+ 
+@@ -33,6 +34,16 @@ const prepareRequest = async (item = {}, collection = {}) => {
+     contentTypeDefined = true;
+   }
+ 
++  // The .bru parser stores params:query separately from the URL; mirror them
++  // into request.url so the outbound request includes them. Only runs when
++  // the .bru has a params:query block — otherwise an inline ?foo=bar in the
++  // URL would be stripped despite no modeled state to replace it.
++  const params = request.params || [];
++  if (params.some((p) => p.type === 'query')) {
++    const enabledQueryParams = params.filter((p) => p.enabled && p.type === 'query');
++    request.url = buildUrlWithQueryParams(request.url, enabledQueryParams);
++  }
++
+   let axiosRequest = {
+     method: request.method,
+     url: request.url,
+diff --git a/packages/bruno-cli/tests/runner/prepare-request.spec.js b/packages/bruno-cli/tests/runner/prepare-request.spec.js
+index a422f9e9a..250d8108a 100644
+--- a/packages/bruno-cli/tests/runner/prepare-request.spec.js
++++ b/packages/bruno-cli/tests/runner/prepare-request.spec.js
+@@ -870,4 +870,122 @@ describe('prepare-request: prepareRequest', () => {
+       expect(result.data.variables).toBe('{}');
+     });
+   });
++
++  describe('Query param URL sync', () => {
++    const makeItem = (params, url) => ({
++      request: { method: 'GET', headers: [], params, url }
++    });
++
++    it('should append enabled query params to a URL with no query string', async () => {
++      const result = await prepareRequest(
++        makeItem(
++          [
++            { name: 'partial', value: 'true', type: 'query', enabled: true },
++            { name: 'limit', value: '10', type: 'query', enabled: true }
++          ],
++          'https://api.example.com/items'
++        )
++      );
++      expect(result.url).toBe('https://api.example.com/items?partial=true&limit=10');
++    });
++
++    it('should replace an existing query string with the params array', async () => {
++      const result = await prepareRequest(
++        makeItem(
++          [{ name: 'partial', value: 'true', type: 'query', enabled: true }],
++          'https://api.example.com/items?stale=yes&dropped=1'
++        )
++      );
++      expect(result.url).toBe('https://api.example.com/items?partial=true');
++    });
++
++    it('should exclude disabled query params from the URL', async () => {
++      const result = await prepareRequest(
++        makeItem(
++          [
++            { name: 'active', value: 'true', type: 'query', enabled: true },
++            { name: 'disabled_param', value: 'some_value', type: 'query', enabled: false }
++          ],
++          'https://api.example.com/items'
++        )
++      );
++      expect(result.url).toBe('https://api.example.com/items?active=true');
++    });
++
++    it('should strip an existing query string when all query params are disabled', async () => {
++      const result = await prepareRequest(
++        makeItem(
++          [
++            { name: 'param1', value: 'value1', type: 'query', enabled: false },
++            { name: 'param2', value: 'value2', type: 'query', enabled: false }
++          ],
++          'https://api.example.com/items?stale=yes'
++        )
++      );
++      expect(result.url).toBe('https://api.example.com/items');
++    });
++
++    it('should leave the URL unchanged when there are no query params and no query string', async () => {
++      const result = await prepareRequest(makeItem([], 'https://api.example.com/items'));
++      expect(result.url).toBe('https://api.example.com/items');
++    });
++
++    it('should preserve an inline URL query when the .bru has no params:query block', async () => {
++      const result = await prepareRequest(makeItem([], 'https://api.example.com/items?inline=1'));
++      expect(result.url).toBe('https://api.example.com/items?inline=1');
++    });
++
++    it('should preserve an inline URL query when the .bru only has path params', async () => {
++      const result = await prepareRequest(
++        makeItem(
++          [{ name: 'id', value: '123', type: 'path', enabled: true }],
++          'https://api.example.com/:id?inline=1'
++        )
++      );
++      expect(result.url).toBe('https://api.example.com/:id?inline=1');
++    });
++
++    it('should not affect path params while syncing query params', async () => {
++      const result = await prepareRequest(
++        makeItem(
++          [
++            { name: 'partial', value: 'true', type: 'query', enabled: true },
++            { name: 'id', value: '123', type: 'path', enabled: true }
++          ],
++          'https://api.example.com/:id/items'
++        )
++      );
++      expect(result.url).toBe('https://api.example.com/:id/items?partial=true');
++    });
++
++    it('should preserve a hash fragment when appending a query string', async () => {
++      const result = await prepareRequest(
++        makeItem(
++          [{ name: 'partial', value: 'true', type: 'query', enabled: true }],
++          'https://api.example.com/items#section'
++        )
++      );
++      expect(result.url).toBe('https://api.example.com/items?partial=true#section');
++    });
++
++    it('should preserve a hash fragment when replacing an existing query string', async () => {
++      const result = await prepareRequest(
++        makeItem(
++          [{ name: 'partial', value: 'true', type: 'query', enabled: true }],
++          'https://api.example.com/items?stale=yes#section'
++        )
++      );
++      expect(result.url).toBe('https://api.example.com/items?partial=true#section');
++    });
++
++    it('should pass param values through without encoding (encoding happens later in the pipeline)', async () => {
++      const result = await prepareRequest(
++        makeItem(
++          [{ name: 'q', value: 'hello world', type: 'query', enabled: true }],
++          'https://api.example.com/items'
++        )
++      );
++      expect(result.url).toBe('https://api.example.com/items?q=hello world');
++    });
++  });
+ });
+diff --git a/packages/bruno-common/src/utils/index.ts b/packages/bruno-common/src/utils/index.ts
+index 797c14287..59754a206 100644
+--- a/packages/bruno-common/src/utils/index.ts
++++ b/packages/bruno-common/src/utils/index.ts
+@@ -9,7 +9,8 @@ export {
+   safeDecodeURIComponent,
+   extractMockRoutePath,
+   getMockResponseRouteKey,
+-  isSameOrigin
++  isSameOrigin,
++  buildUrlWithQueryParams
+ } from './url';
+ 
+ export {
+diff --git a/packages/bruno-common/src/utils/url/index.spec.ts b/packages/bruno-common/src/utils/url/index.spec.ts
+index ffc1ea8ee..95e3c76e8 100644
+--- a/packages/bruno-common/src/utils/url/index.spec.ts
++++ b/packages/bruno-common/src/utils/url/index.spec.ts
+@@ -7,7 +7,8 @@ import {
+   safeDecodeURIComponent,
+   stripOrigin,
+   extractMockRoutePath,
+-  getMockResponseRouteKey
++  getMockResponseRouteKey,
++  buildUrlWithQueryParams
+ } from './index';
+ 
+ describe('encodeUrl', () => {
+@@ -522,3 +523,65 @@ describe('stripOrigin', () => {
+     });
+   }
+ });
++
++describe('buildUrlWithQueryParams', () => {
++  it('should append query string to a URL with no existing query', () => {
++    const url = 'https://api.example.com/items';
++    const params = [{ name: 'partial', value: 'true' }];
++    expect(buildUrlWithQueryParams(url, params)).toBe('https://api.example.com/items?partial=true');
++  });
++
++  it('should replace an existing query string with the provided params', () => {
++    const url = 'https://api.example.com/items?stale=yes&dropped=1';
++    const params = [{ name: 'partial', value: 'true' }];
++    expect(buildUrlWithQueryParams(url, params)).toBe('https://api.example.com/items?partial=true');
++  });
++
++  it('should strip the query string when params produce no query', () => {
++    const url = 'https://api.example.com/items?stale=yes';
++    expect(buildUrlWithQueryParams(url, [])).toBe('https://api.example.com/items');
++  });
++
++  it('should preserve a hash fragment when appending a query string', () => {
++    const url = 'https://api.example.com/items#section';
++    const params = [{ name: 'partial', value: 'true' }];
++    expect(buildUrlWithQueryParams(url, params)).toBe('https://api.example.com/items?partial=true#section');
++  });
++
++  it('should preserve a hash fragment when replacing the query string', () => {
++    const url = 'https://api.example.com/items?stale=yes#section';
++    const params = [{ name: 'partial', value: 'true' }];
++    expect(buildUrlWithQueryParams(url, params)).toBe('https://api.example.com/items?partial=true#section');
++  });
++
++  it('should preserve a hash fragment when stripping the query string', () => {
++    const url = 'https://api.example.com/items?stale=yes#section';
++    expect(buildUrlWithQueryParams(url, [])).toBe('https://api.example.com/items#section');
++  });
++
++  it('should not encode values by default', () => {
++    const url = 'https://api.example.com/items';
++    const params = [{ name: 'q', value: 'hello world' }];
++    expect(buildUrlWithQueryParams(url, params)).toBe('https://api.example.com/items?q=hello world');
++  });
++
++  it('should encode values when encode option is true', () => {
++    const url = 'https://api.example.com/items';
++    const params = [{ name: 'q', value: 'hello world' }];
++    expect(buildUrlWithQueryParams(url, params, { encode: true })).toBe('https://api.example.com/items?q=hello%20world');
++  });
++
++  it('should return empty string when url is empty', () => {
++    expect(buildUrlWithQueryParams('', [{ name: 'x', value: '1' }])).toBe('');
++  });
++
++  it('should handle a URL with only a query string', () => {
++    expect(buildUrlWithQueryParams('?x=1', [{ name: 'y', value: '2' }])).toBe('?y=2');
++  });
++
++  it('should handle a URL with an empty hash fragment', () => {
++    expect(buildUrlWithQueryParams('https://api.example.com/items#', [{ name: 'x', value: '1' }])).toBe(
++      'https://api.example.com/items?x=1#'
++    );
++  });
++});
+diff --git a/packages/bruno-common/src/utils/url/index.ts b/packages/bruno-common/src/utils/url/index.ts
+index 2a30315e2..9521a5ca3 100644
+--- a/packages/bruno-common/src/utils/url/index.ts
++++ b/packages/bruno-common/src/utils/url/index.ts
+@@ -332,6 +332,26 @@ const isSameOrigin = (url1: string, url2: string): boolean => {
+   }
+ };
+ 
++/**
++ * Replace the query string of a URL with one built from the given params,
++ * preserving the hash fragment. If params produce an empty query string,
++ * the URL's query is stripped entirely.
++ */
++const buildUrlWithQueryParams = (
++  url: string,
++  queryParams: QueryParam[],
++  options: BuildQueryStringOptions = {}
++): string => {
++  if (!url) return url;
++
++  const [urlWithoutHash, ...hashFragments] = url.split('#');
++  const [basePath] = urlWithoutHash.split('?');
++  const hash = hashFragments.length > 0 ? '#' + hashFragments.join('#') : '';
++  const queryString = buildQueryString(queryParams, options);
++
++  return queryString ? `${basePath}?${queryString}${hash}` : `${basePath}${hash}`;
++};
++
+ export {
+   DEFAULT_SCHEME,
+   getExplicitScheme,
+@@ -339,6 +359,7 @@ export {
+   encodeUrl,
+   parseQueryParams,
+   buildQueryString,
++  buildUrlWithQueryParams,
+   stripOrigin,
+   safeDecodeURIComponent,
+   extractMockRoutePath,
 diff --git a/packages/bruno-electron/electron-builder-config.zh.js b/packages/bruno-electron/electron-builder-config.zh.js
 new file mode 100644
-index 0000000..cdf87cb
+index 000000000..cdf87cb32
 --- /dev/null
 +++ b/packages/bruno-electron/electron-builder-config.zh.js
 @@ -0,0 +1,20 @@
@@ -3048,7 +5136,7 @@ index 0000000..cdf87cb
 +  }
 +};
 diff --git a/packages/bruno-electron/src/app/menu-template.js b/packages/bruno-electron/src/app/menu-template.js
-index d3c9159..3b6f071 100644
+index d3c9159bb..3b6f07177 100644
 --- a/packages/bruno-electron/src/app/menu-template.js
 +++ b/packages/bruno-electron/src/app/menu-template.js
 @@ -6,34 +6,34 @@ const aboutBruno = require('./about-bruno');
@@ -3184,7 +5272,7 @@ index d3c9159..3b6f071 100644
    }
  ];
 diff --git a/packages/bruno-electron/src/index.js b/packages/bruno-electron/src/index.js
-index 9f6ff7e..b364bce 100644
+index 9f6ff7e6a..b364bceaa 100644
 --- a/packages/bruno-electron/src/index.js
 +++ b/packages/bruno-electron/src/index.js
 @@ -167,10 +167,7 @@ if (useSingleInstance && !gotTheLock) {
@@ -3201,7 +5289,7 @@ index 9f6ff7e..b364bce 100644
      try {
 diff --git a/scripts/build-zh-mac.sh b/scripts/build-zh-mac.sh
 new file mode 100755
-index 0000000..e5014ce
+index 000000000..e5014ce4d
 --- /dev/null
 +++ b/scripts/build-zh-mac.sh
 @@ -0,0 +1,13 @@
@@ -3220,7 +5308,7 @@ index 0000000..e5014ce
 +npx electron-builder --mac --config electron-builder-config.zh.js
 diff --git a/scripts/zh-extract-strings.js b/scripts/zh-extract-strings.js
 new file mode 100644
-index 0000000..7ed5399
+index 000000000..7ed53993d
 --- /dev/null
 +++ b/scripts/zh-extract-strings.js
 @@ -0,0 +1,21 @@
@@ -3245,3 +5333,292 @@ index 0000000..7ed5399
 +fs.writeFileSync(process.argv[3],JSON.stringify(rest));
 +const g={};for(const [,f] of rest){const k=f.split('/').slice(0,2).join('/');g[k]=(g[k]||0)+1}
 +console.log('total',rest.length,'chars',rest.reduce((a,[s])=>a+s.length,0));console.log(Object.entries(g).sort((a,b)=>b[1]-a[1]).map(x=>x.join(' ')).join('\n'));
+diff --git a/tests/mounting/tree-construction.spec.ts b/tests/mounting/tree-construction.spec.ts
+index af325f522..9dc78b5ef 100644
+--- a/tests/mounting/tree-construction.spec.ts
++++ b/tests/mounting/tree-construction.spec.ts
+@@ -166,7 +166,7 @@ for (const format of formats) {
+       const methods = requests.map((r) => r.method).filter(Boolean);
+ 
+       // One request per method. UI truncates methods > 5 chars to 3 chars (DELETE -> DEL).
+-      expect(new Set(methods)).toEqual(new Set(['GET', 'POST', 'PUT', 'DEL', 'PATCH']));
++      expect(new Set(methods)).toEqual(new Set(['GET', 'POST', 'PUT', 'DELETE', 'PATCH']));
+     });
+   });
+ }
+diff --git a/tests/runner/selective-folder-run.spec.ts b/tests/runner/selective-folder-run.spec.ts
+new file mode 100644
+index 000000000..b39d03f97
+--- /dev/null
++++ b/tests/runner/selective-folder-run.spec.ts
+@@ -0,0 +1,131 @@
++import { test, expect } from '../../playwright';
++import {
++  getRunnerResultCounts,
++  getRunnerSelectionCounters,
++  setSandboxMode,
++  selectEnvironment,
++  openFolderRunModal,
++  getRequestItemsInFolderModal,
++  runSelectedRequestsInFolder
++} from '../utils/page';
++
++const TEST_COLLECTION_NAME = 'bruno-testbench';
++const TEST_FOLDER_PATH = ['scripting', 'api', 'bru', 'cookies'];
++
++test.describe('Selective Folder Run', () => {
++  const getSelectiveRunButton = (page) => page.locator('button').filter({ hasText: /Run \d+ Request/ }).first();
++  const getRunButton = (page) => page.locator('button').filter({ hasText: /^Run \(/ });
++  const getRecursiveRunButton = (page) => page.locator('button').filter({ hasText: /^Recursive Run \(/ });
++  const openCookiesFolderRunModal = async (page) => {
++    await setSandboxMode(page, TEST_COLLECTION_NAME, 'developer');
++    await selectEnvironment(page, 'Local');
++    await openFolderRunModal(page, TEST_COLLECTION_NAME, TEST_FOLDER_PATH);
++  };
++  const readButtonCount = async (locator) => {
++    const text = await locator.innerText();
++    const match = text.match(/\d+/);
++    return match ? parseInt(match[0]) : 0;
++  };
++  const closeRunnerModal = async (page) => {
++    await page.keyboard.press('Escape');
++    await page.locator('.bruno-modal-backdrop').first().waitFor({ state: 'hidden', timeout: 3000 });
++  };
++
++  test.beforeEach(async ({ pageWithUserData: page }) => {
++    await openCookiesFolderRunModal(page);
++  });
++
++  test('shows request picker in folder run modal with all requests selected by default', async ({ pageWithUserData: page }) => {
++    const requestItems = getRequestItemsInFolderModal(page);
++    const itemCount = await requestItems.count();
++    expect(itemCount).toBeGreaterThan(0);
++
++    const selectedCount = await readButtonCount(getSelectiveRunButton(page));
++
++    await expect(getRunButton(page)).toBeVisible();
++    await expect(getRecursiveRunButton(page)).toBeVisible();
++    await expect(getSelectiveRunButton(page)).toBeVisible();
++    expect(selectedCount).toBe(itemCount);
++
++    // Assert the "N of M selected" indicator: N should equal M (all selected)
++    const selectionCounters = await getRunnerSelectionCounters(page);
++    expect(selectionCounters.selected).toBe(itemCount);
++
++    await closeRunnerModal(page);
++  });
++
++  test('disables selective run when no requests are selected', async ({ pageWithUserData: page }) => {
++    await expect(async () => {
++      const currentSelected = await readButtonCount(getSelectiveRunButton(page));
++      if (currentSelected !== 0) {
++        await page.getByTestId('runner-select-all').click();
++      }
++      expect(await readButtonCount(getSelectiveRunButton(page))).toBe(0);
++    }).toPass({ timeout: 5000 });
++
++    await expect(getSelectiveRunButton(page)).toBeDisabled();
++
++    // Assert the "N of M selected" indicator: N should be 0
++    const selectionCounters = await getRunnerSelectionCounters(page);
++    expect(selectionCounters.selected).toBe(0);
++    expect(selectionCounters.total).toBeGreaterThan(0);
++
++    await closeRunnerModal(page);
++  });
++
++  test('runs only selected subset from folder request picker', async ({ pageWithUserData: page }) => {
++    const requestItems = getRequestItemsInFolderModal(page);
++    const initialCount = await requestItems.count();
++    expect(initialCount).toBeGreaterThan(1);
++
++    // Assert initial counter: all should be selected (N == M)
++    let selectionCounters = await getRunnerSelectionCounters(page);
++    expect(selectionCounters.selected).toBe(selectionCounters.total);
++    expect(selectionCounters.total).toBe(initialCount);
++
++    const deselectedRequestIndex = 0;
++    const deselectedRequestName = (await requestItems
++      .nth(deselectedRequestIndex)
++      .getByTestId('runner-request-item-name')
++      .innerText()).trim();
++    await requestItems.nth(deselectedRequestIndex).getByTestId('runner-request-item-checkbox').click();
++    await expect(async () => {
++      expect(await readButtonCount(getSelectiveRunButton(page))).toBe(initialCount - 1);
++    }).toPass({ timeout: 5000 });
++
++    // Assert counter after deselecting one: N should be M-1
++    selectionCounters = await getRunnerSelectionCounters(page);
++    expect(selectionCounters.selected).toBe(initialCount - 1);
++    expect(selectionCounters.total).toBe(initialCount);
++
++    await runSelectedRequestsInFolder(page);
++
++    const { totalRequests, failed } = await getRunnerResultCounts(page);
++    expect(totalRequests).toBe(initialCount - 1);
++    expect(failed).toBe(0);
++
++    const resultDisplayNames = (await page.getByTestId('runner-result-item-name').allInnerTexts())
++      .map((name) => name.trim());
++    expect(resultDisplayNames).not.toContain(deselectedRequestName);
++  });
++
++  test('non-recursive run count is less than or equal to recursive run count', async ({ pageWithUserData: page }) => {
++    await expect(getRunButton(page)).toBeVisible();
++    await expect(getRecursiveRunButton(page)).toBeVisible();
++
++    const nonRecursiveCount = await readButtonCount(getRunButton(page));
++    const recursiveCount = await readButtonCount(getRecursiveRunButton(page));
++
++    // Non-recursive only runs direct requests in the folder, not nested subfolders,
++    // so it must always be ≤ the recursive count.
++    expect(nonRecursiveCount).toBeGreaterThan(0);
++    expect(recursiveCount).toBeGreaterThanOrEqual(nonRecursiveCount);
++
++    // Assert the "N of M selected" indicator: N should equal M (all selected, all enabled/recursive)
++    const selectionCounters = await getRunnerSelectionCounters(page);
++    expect(selectionCounters.total).toBe(recursiveCount);
++    expect(selectionCounters.selected).toBe(selectionCounters.total);
++
++    await closeRunnerModal(page);
++  });
++});
+diff --git a/tests/utils/page/runner.ts b/tests/utils/page/runner.ts
+index e5107c65a..1c0ee0292 100644
+--- a/tests/utils/page/runner.ts
++++ b/tests/utils/page/runner.ts
+@@ -169,6 +169,27 @@ export const getRunnerResultCounts = async (page: Page) => {
+   return { totalRequests, passed, failed, skipped };
+ };
+ 
++/**
++ * Reads the "N of M selected" indicator from the runner configuration counter
++ * @param page - The Playwright page object
++ * @returns An object with selected count (N) and enabled (selectable) count (M)
++ */
++export const getRunnerSelectionCounters = async (page: Page) => {
++  const locators = buildRunnerLocators(page);
++  const counterText = await locators.configCounter().innerText();
++
++  // Parse "N of M selected" format
++  const match = counterText.match(/(\d+)\s+of\s+(\d+)\s+selected/);
++  if (!match) {
++    throw new Error(`Unable to parse counter text: "${counterText}"`);
++  }
++
++  return {
++    selected: parseInt(match[1]),
++    total: parseInt(match[2])
++  };
++};
++
+ /**
+  * Opens the runner tab for a collection without starting a run
+  * @param page - The Playwright page object
+@@ -297,33 +318,24 @@ export const openRunnerResultTimeline = async (page: Page, requestName: string)
+ };
+ 
+ /**
+- * Opens a folder's run modal without starting a run: walks the sidebar to the folder, expanding
+- * the collection and any parent folders on the way, then picks "Run" from its context menu.
+- * The modal reports how many requests each run mode would cover, so a spec can assert the effect
+- * of the tag filters without executing anything.
++ * Navigates to a folder in the sidebar and clicks "Run" from its context menu
+  * @param page - The Playwright page object
+  * @param collectionName - The name of the collection containing the folder
+- * @param folderPath - Array of folder names forming the path (e.g. ['scripting', 'api', 'bru', 'cookies'])
+- * @returns The modal locator, to pass to `folderRunButton` / `folderRunCount`
++ * @param folderPath - Array of folder names forming the path, (e.g. ['scripting', 'api', 'bru', 'cookies'])
+  */
+-export const openFolderRunModal = async (page: Page, collectionName: string, folderPath: string[]): Promise<Locator> => {
+-  return await test.step(`Open the run modal for folder "${folderPath.join('/')}" in "${collectionName}"`, async () => {
+-    const targetRow = await revealFolderRow(page, collectionName, folderPath);
+-
+-    // The row's menu icon is revealed by CSS :hover.
+-    await targetRow.hover();
+-    const menuIcon = targetRow.locator('.menu-icon');
+-    await menuIcon.waitFor({ state: 'visible', timeout: 5000 });
+-    await menuIcon.click();
+-
+-    const runMenuItem = page.locator('.dropdown-item').filter({ hasText: 'Run' });
+-    await runMenuItem.waitFor({ state: 'visible' });
+-    await runMenuItem.click();
+-
+-    const modal = page.locator('.bruno-modal');
+-    await expect(modal).toBeVisible();
+-    return modal;
+-  });
++const openFolderRunMenu = async (page: Page, collectionName: string, folderPath: string[]) => {
++  const targetRow = await revealFolderRow(page, collectionName, folderPath);
++  await targetRow.hover();
++
++  // Click the menu icon
++  const menuIcon = targetRow.locator('.menu-icon');
++  await menuIcon.waitFor({ state: 'visible', timeout: 5000 });
++  await menuIcon.click();
++
++  // Click "Run" in the dropdown
++  const runMenuItem = page.locator('.dropdown-item').filter({ hasText: 'Run' });
++  await runMenuItem.waitFor({ state: 'visible' });
++  await runMenuItem.click();
+ };
+ 
+ /**
+@@ -466,3 +478,57 @@ export const validateRunnerResults = async (page: Page,
+   // Validate that passed + failed + skipped = totalRequests
+   await expect(passed).toBe(totalRequests - skipped - failed);
+ };
++
++/**
++ * Opens the folder run modal without executing a run
++ * Navigates to a folder in the sidebar and clicks "Run" from its context menu
++ * @param page - The Playwright page object
++ * @param collectionName - The name of the collection containing the folder
++ * @param folderPath - Array of folder names forming the path
++ */
++export const openFolderRunModal = async (page: Page, collectionName: string, folderPath: string[]) => {
++  return await test.step(`Open folder run modal for "${folderPath.join('/')}"`, async () => {
++    await openFolderRunMenu(page, collectionName, folderPath);
++
++    // Wait for modal to appear
++    const modal = page.locator('.bruno-modal-card').filter({ hasText: /Collection Runner/i });
++    await modal.waitFor({ state: 'visible', timeout: 10000 });
++
++    // Wait for request items to load
++    await expect.poll(
++      async () => {
++        const items = await page.locator('[data-testid="runner-request-item"]').count();
++        return items > 0;
++      },
++      { timeout: 10000 }
++    ).toBeTruthy();
++
++    return modal;
++  });
++};
++
++/**
++ * Gets all request item locators visible in the folder run modal
++ * @param page - The Playwright page object
++ * @returns Locator for all request items
++ */
++export const getRequestItemsInFolderModal = (page: Page) => {
++  return page.locator('[data-testid="runner-request-item"]');
++};
++
++/**
++ * Clicks the "Run X Request(s)" button to execute selected requests in folder modal
++ * @param page - The Playwright page object
++ */
++export const runSelectedRequestsInFolder = async (page: Page) => {
++  await test.step('Run selected requests from folder modal', async () => {
++    const runButton = page.locator('button').filter({ hasText: /Run \d+ Request/ }).first();
++    await runButton.waitFor({ state: 'visible', timeout: 5000 });
++    await expect(runButton).toBeEnabled();
++    await runButton.click();
++
++    // Wait for the runner results to display
++    const runnerLocators = buildRunnerLocators(page);
++    await runnerLocators.runAgainButton().waitFor({ timeout: 2 * 60 * 1000 });
++  });
++};
