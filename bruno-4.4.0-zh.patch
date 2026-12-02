@@ -11,10 +11,10 @@ index 9b1c3240c..0c6e0d940 100644
    "private": true,
    "scripts": {
 diff --git a/packages/bruno-app/src/components/AiChatSidebar/StyledWrapper.js b/packages/bruno-app/src/components/AiChatSidebar/StyledWrapper.js
-index 3c72e61ed..d9c22cbc3 100644
+index 3c72e61ed..4642261cc 100644
 --- a/packages/bruno-app/src/components/AiChatSidebar/StyledWrapper.js
 +++ b/packages/bruno-app/src/components/AiChatSidebar/StyledWrapper.js
-@@ -266,16 +266,10 @@ const StyledWrapper = styled.div`
+@@ -266,79 +266,133 @@ const StyledWrapper = styled.div`
      display: flex;
      flex-direction: column;
      gap: 12px;
@@ -33,7 +33,158 @@ index 3c72e61ed..d9c22cbc3 100644
      }
    }
  
-@@ -535,6 +529,8 @@ const StyledWrapper = styled.div`
+   .empty-state {
+     display: flex;
+     flex-direction: column;
+-    align-items: center;
+-    text-align: center;
+-    padding: 24px 16px;
++    align-items: stretch;
++    text-align: left;
++    padding: 0 4px 16px;
++    margin-top: clamp(12px, 10vh, 88px);
+     animation: fadeIn 0.3s ease;
+ 
++    .empty-header {
++      display: flex;
++      align-items: center;
++      gap: 8px;
++      margin-bottom: 6px;
++    }
++
+     .empty-icon {
+-      width: 40px;
+-      height: 40px;
+-      border-radius: 10px;
+-      background: ${(props) => props.theme.brand};
++      width: 28px;
++      height: 28px;
++      flex-shrink: 0;
++      border-radius: ${(props) => props.theme.border.radius.md};
++      background: ${(props) => props.theme.background.surface0};
++      border: 1px solid ${(props) => props.theme.border.border1};
++      color: ${(props) => props.theme.brand};
+       display: flex;
+       align-items: center;
+       justify-content: center;
+-      color: ${(props) => (props.theme.mode === 'dark' ? '#000' : '#fff')};
+-      margin-bottom: 12px;
+     }
+ 
+     h3 {
+-      font-size: 14px;
++      margin: 0;
++      font-size: ${(props) => props.theme.font.size.md};
+       font-weight: 600;
+-      margin: 0 0 4px 0;
+       color: ${(props) => props.theme.text};
+     }
+ 
+-    > p {
++    .empty-desc {
++      margin: 0 0 20px 36px;
++      font-size: ${(props) => props.theme.font.size.sm};
++      line-height: 1.5;
+       color: ${(props) => props.theme.colors.text.muted};
+-      font-size: 12px;
+-      margin: 0 0 16px 0;
+-      line-height: 1.4;
+     }
+ 
+     .suggestions-title {
+-      font-size: 11px;
+-      color: ${(props) => props.theme.colors.text.muted};
+-      margin: 0 0 8px 0;
++      margin: 0 0 6px 2px;
++      font-size: ${(props) => props.theme.font.size.xs};
+       font-weight: 500;
++      color: ${(props) => props.theme.colors.text.subtext0};
+     }
+ 
+     .suggestion-chips {
+       display: flex;
+-      flex-wrap: wrap;
+-      gap: 6px;
+-      justify-content: center;
++      flex-direction: column;
++      gap: 4px;
+     }
+ 
+     .suggestion-chip {
+-      padding: 5px 10px;
+-      background: ${(props) => props.theme.background.surface0};
+-      border: 1px solid ${(props) => props.theme.border.border1};
+-      border-radius: 12px;
+-      font-size: 11px;
++      display: flex;
++      align-items: center;
++      gap: 10px;
++      width: 100%;
++      padding: 8px 10px;
++      text-align: left;
++      background: transparent;
++      border: 1px solid transparent;
++      border-radius: ${(props) => props.theme.border.radius.md};
++      font-size: ${(props) => props.theme.font.size.base};
+       color: ${(props) => props.theme.text};
+       cursor: pointer;
++      transition: background 0.15s ease, border-color 0.15s ease;
++
++      .suggestion-index {
++        width: 18px;
++        height: 18px;
++        flex-shrink: 0;
++        display: inline-flex;
++        align-items: center;
++        justify-content: center;
++        border-radius: ${(props) => props.theme.border.radius.sm};
++        border: 1px solid ${(props) => props.theme.border.border1};
++        font-size: ${(props) => props.theme.font.size.xs};
++        color: ${(props) => props.theme.colors.text.muted};
++        font-variant-numeric: tabular-nums;
++      }
+ 
+-      &:hover {
+-        border-color: ${(props) => props.theme.brand};
++      .suggestion-label {
++        flex: 1;
++        min-width: 0;
++        line-height: 1.4;
++        display: -webkit-box;
++        -webkit-line-clamp: 2;
++        -webkit-box-orient: vertical;
++        overflow: hidden;
++      }
++
++      .suggestion-enter {
++        flex-shrink: 0;
++        opacity: 0;
+         color: ${(props) => props.theme.brand};
++        transition: opacity 0.15s ease;
++      }
++
++      &:hover,
++      &:focus-visible {
++        outline: none;
++        background: ${(props) => props.theme.background.mantle};
++        border-color: ${(props) => props.theme.border.border1};
++
++        .suggestion-index {
++          color: ${(props) => props.theme.brand};
++          border-color: ${(props) => props.theme.border.border2};
++        }
++
++        .suggestion-enter {
++          opacity: 1;
++        }
++      }
++
++      &:active {
++        background: ${(props) => props.theme.background.surface0};
+       }
+     }
+   }
+@@ -535,6 +589,8 @@ const StyledWrapper = styled.div`
  
      h1, h2, h3, h4, h5, h6 {
        margin: 10px 0 6px 0;
@@ -42,7 +193,7 @@ index 3c72e61ed..d9c22cbc3 100644
        font-weight: 600;
        line-height: 1.3;
        &:first-child { margin-top: 0; }
-@@ -823,6 +819,90 @@ const StyledWrapper = styled.div`
+@@ -823,6 +879,90 @@ const StyledWrapper = styled.div`
      }
    }
  
@@ -788,7 +939,7 @@ index 000000000..0a1aca213
 +  return { shown, typing };
 +};
 diff --git a/packages/bruno-app/src/components/AiChatSidebar/index.js b/packages/bruno-app/src/components/AiChatSidebar/index.js
-index e0120488c..f5892f710 100644
+index e0120488c..869dc9a8c 100644
 --- a/packages/bruno-app/src/components/AiChatSidebar/index.js
 +++ b/packages/bruno-app/src/components/AiChatSidebar/index.js
 @@ -57,6 +57,7 @@ import DiffView from './DiffView';
@@ -1058,7 +1209,32 @@ index e0120488c..f5892f710 100644
            )}
          </div>
        </div>
-@@ -931,7 +961,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
+@@ -826,15 +856,19 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
+     const suggestions = SUGGESTIONS_BY_TYPE[contentType] || SUGGESTIONS_BY_TYPE.app;
+     return (
+       <div className="empty-state">
+-        <div className="empty-icon"><IconSparkles size={20} /></div>
+-        <h3>AI Assistant</h3>
+-        <p>Ask me to generate or modify code, tests, scripts, and docs.</p>
++        <div className="empty-header">
++          <div className="empty-icon"><IconSparkles size={16} /></div>
++          <h3>AI Assistant</h3>
++        </div>
++        <p className="empty-desc">Ask me to generate or modify code, tests, scripts, and docs.</p>
+         <div className="suggestions">
+           <p className="suggestions-title">Try asking:</p>
+           <div className="suggestion-chips">
+             {suggestions.map((s, i) => (
+-              <button key={i} className="suggestion-chip" onClick={() => handleSuggestionClick(s.prompt)}>
+-                {s.label}
++              <button key={i} type="button" className="suggestion-chip" onClick={() => handleSuggestionClick(s.prompt)}>
++                <span className="suggestion-index">{i + 1}</span>
++                <span className="suggestion-label">{s.label}</span>
++                <IconCornerDownLeft size={14} className="suggestion-enter" />
+               </button>
+             ))}
+           </div>
+@@ -931,7 +965,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
            </div>
          </div>
  
@@ -1067,7 +1243,7 @@ index e0120488c..f5892f710 100644
            {messages.length === 0 ? renderEmptyState() : (
              <>
                {messages.map(renderMessage)}
-@@ -969,7 +999,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
+@@ -969,7 +1003,7 @@ const AiChatSidebar = ({ collection, variant = 'sidebar' }) => {
                      <ModelSelectorTrigger />
                    </MenuDropdown>
                  </div>
