@@ -1324,10 +1324,10 @@ index f6af285f3..37d1ae8a9 100644
          <div className="flex items-center justify-center h-full px-[10px]" data-testid="grpc-method-indicator">
            <span className="text-xs font-medium" style={{ color: theme.request.grpc }}>gRPC</span>
 diff --git a/packages/bruno-app/src/components/RequestPane/HttpRequestPane/index.js b/packages/bruno-app/src/components/RequestPane/HttpRequestPane/index.js
-index 10586ef1e..9667f9aa6 100644
+index 10586ef1e..13e41a239 100644
 --- a/packages/bruno-app/src/components/RequestPane/HttpRequestPane/index.js
 +++ b/packages/bruno-app/src/components/RequestPane/HttpRequestPane/index.js
-@@ -36,9 +36,24 @@ const TAB_CONFIG = [
+@@ -36,9 +36,27 @@ const TAB_CONFIG = [
    { key: 'settings', label: 'Settings' }
  ];
  
@@ -1337,12 +1337,15 @@ index 10586ef1e..9667f9aa6 100644
 +const SECONDARY_TAB_KEYS = ['docs', 'app', 'settings'];
 +const SCRIPT_GROUP_TAB_KEY = 'scripts-group';
 +
++// 编辑器靠父元素给出高度，所以下面那层要用 flex-1 撑满剩余空间。
 +const BodyPanel = ({ item, collection }) => (
-+  <div className="flex flex-col w-full">
-+    <div className="mb-2">
++  <div className="flex flex-col w-full h-full">
++    <div className="mb-2 shrink-0">
 +      <RequestBodyMode item={item} collection={collection} />
 +    </div>
-+    <RequestBody item={item} collection={collection} />
++    <div className="flex flex-1 min-h-0 w-full">
++      <RequestBody item={item} collection={collection} />
++    </div>
 +  </div>
 +);
 +
@@ -1353,7 +1356,7 @@ index 10586ef1e..9667f9aa6 100644
    headers: RequestHeaders,
    auth: Auth,
    vars: Vars,
-@@ -119,12 +134,25 @@ const HttpRequestPane = ({ item, collection }) => {
+@@ -119,12 +137,25 @@ const HttpRequestPane = ({ item, collection }) => {
      };
    }, [activeCounts, body.mode, hasAuth, script, item.preRequestScriptErrorMessage, item.postResponseScriptErrorMessage, item.testScriptErrorMessage, tests, docs, app, tags]);
  
@@ -1385,7 +1388,7 @@ index 10586ef1e..9667f9aa6 100644
  
    const tabPanel = useMemo(() => {
      const Component = TAB_PANELS[effectiveTab];
-@@ -137,13 +165,6 @@ const HttpRequestPane = ({ item, collection }) => {
+@@ -137,13 +168,6 @@ const HttpRequestPane = ({ item, collection }) => {
  
    let rightContent = null;
    switch (requestPaneTab) {

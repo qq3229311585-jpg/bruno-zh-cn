@@ -97,6 +97,10 @@
 - 文件：`ResponsePane/index.js`（有 `response.status` 才渲染状态/耗时/大小那一组）；`i18n-zh/dict.js` 加 `Invalid URL`。
 - 注意：`tests/utils/page/locators.ts` 里对 `response-pane-status` 的断言在无状态码时会找不到元素。
 
+### zh-018 修复 Body 编辑器看不到（已完成）
+- 现象：Body 选 JSON/XML/TEXT/SPARQL 时下方没有输入框。原因是 zh-009 的 `BodyPanel` 外层没有把高度传给编辑器（高度只剩 2px）。
+- 改法：`HttpRequestPane/index.js` 的 `BodyPanel` 改为 `h-full` 纵向 flex，编辑器那层 `flex-1 min-h-0`。重做 zh-009 时一并照此写。
+
 ### 合并的未合并 PR（官方仓库仍开着，官方合并后可丢掉对应提交）
 基于 v4.4.0 用 `git apply --3way` 套 PR 的 diff，冲突手工处理，每个 PR 一个提交：
 - #6279 提示变量记住上次填写值：`Modal/index.js` 页脚冲突，把“记住”开关放进现有 `footerLeft` 区。
