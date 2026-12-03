@@ -5280,6 +5280,18 @@ index 000000000..cdf87cb32
 +    hardenedRuntime: false
 +  }
 +};
+diff --git a/packages/bruno-electron/package.json b/packages/bruno-electron/package.json
+index 5e3dbe98f..06fe785b0 100644
+--- a/packages/bruno-electron/package.json
++++ b/packages/bruno-electron/package.json
+@@ -81,6 +81,7 @@
+     "simple-git": "3.32.3",
+     "socks-proxy-agent": "^8.0.2",
+     "tough-cookie": "^6.0.0",
++    "undici": "^6.29.1",
+     "uuid": "^10.0.0",
+     "workerpool": "10.0.2",
+     "yup": "^0.32.11",
 diff --git a/packages/bruno-electron/src/app/menu-template.js b/packages/bruno-electron/src/app/menu-template.js
 index d3c9159bb..3b6f07177 100644
 --- a/packages/bruno-electron/src/app/menu-template.js
@@ -5432,6 +5444,43 @@ index 9f6ff7e6a..b364bceaa 100644
  
    if (isLinux) {
      try {
+diff --git a/packages/bruno-electron/src/ipc/ai/providers.js b/packages/bruno-electron/src/ipc/ai/providers.js
+index daac3f8f8..e311bfb9f 100644
+--- a/packages/bruno-electron/src/ipc/ai/providers.js
++++ b/packages/bruno-electron/src/ipc/ai/providers.js
+@@ -1,4 +1,11 @@
+ const { createOpenAI } = require('@ai-sdk/openai');
++const { fetch: undiciFetch, Agent } = require('undici');
++
++// Self-hosted endpoints are often reached through a proxy or a slow network; undici's
++// default 10s connect timeout fails them before the TCP/TLS handshake can finish.
++const AI_CONNECT_TIMEOUT_MS = 30000;
++const aiDispatcher = new Agent({ connect: { timeout: AI_CONNECT_TIMEOUT_MS } });
++const aiFetch = (url, init) => undiciFetch(url, { ...init, dispatcher: aiDispatcher });
+ const { createAnthropic } = require('@ai-sdk/anthropic');
+ 
+ const OPENAI_COMPATIBLE_PREFIX = 'openai-compatible:';
+@@ -97,7 +104,7 @@ const getSdk = ({ providerId, apiKey, baseURL }) => {
+   if (sdk) return sdk;
+ 
+   if (isCompat) {
+-    sdk = createOpenAI({ apiKey: effectiveKey, baseURL });
++    sdk = createOpenAI({ apiKey: effectiveKey, baseURL, fetch: aiFetch });
+   } else {
+     const provider = PROVIDERS[providerId];
+     if (!provider) throw new Error(`Unknown AI provider: ${providerId}`);
+@@ -269,9 +276,9 @@ const validateApiKeyForProvider = async ({ providerId, apiKey, aiPreferences })
+     throw new Error('Endpoint Base URL is not configured');
+   }
+   const url = `${endpoint.baseURL.replace(/\/$/, '')}/models`;
+-  return fetch(url, {
++  return aiFetch(url, {
+     headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {},
+-    signal: AbortSignal.timeout(10000)
++    signal: AbortSignal.timeout(AI_CONNECT_TIMEOUT_MS)
+   });
+ };
+ 
 diff --git a/scripts/build-zh-mac.sh b/scripts/build-zh-mac.sh
 new file mode 100755
 index 000000000..e5014ce4d

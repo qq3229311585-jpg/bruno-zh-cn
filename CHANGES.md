@@ -101,6 +101,10 @@
 - 现象：Body 选 JSON/XML/TEXT/SPARQL 时下方没有输入框。原因是 zh-009 的 `BodyPanel` 外层没有把高度传给编辑器（高度只剩 2px）。
 - 改法：`HttpRequestPane/index.js` 的 `BodyPanel` 改为 `h-full` 纵向 flex，编辑器那层 `flex-1 min-h-0`。重做 zh-009 时一并照此写。
 
+### zh-019 AI 连接时限放宽到 30 秒（已完成）
+- 现象：自建中转走代理时网络抖动，AI 侧栏报 `Connect Timeout Error (timeout: 10000ms)`，重试 3 次后失败。
+- 改法：`bruno-electron/src/ipc/ai/providers.js` 给 OpenAI 兼容端点传自定义 `fetch`（undici `Agent`，`connect.timeout` 30000），“测试连接”同样改用它并放宽到 30 秒；`bruno-electron/package.json` 显式加 `undici` 依赖（原来只是间接依赖，确保打包带上）。
+
 ### 合并的未合并 PR（官方仓库仍开着，官方合并后可丢掉对应提交）
 基于 v4.4.0 用 `git apply --3way` 套 PR 的 diff，冲突手工处理，每个 PR 一个提交：
 - #6279 提示变量记住上次填写值：`Modal/index.js` 页脚冲突，把“记住”开关放进现有 `footerLeft` 区。
